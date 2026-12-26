@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บทที่ 4.2 เสาเข็มที่นิยมใช้ในประเทศไทย | วิศวกรรมฐานราก (Interactive Lab)</title>
+
+  <!-- Google Fonts: Prompt, Sarabun, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: '#0F172A',
+            engblue: '#1D4ED8',
+            soilamber: '#B45309',
+            concrete: '#64748B',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .blueprint-bg {
+      background-color: #F8FAFC;
+      background-image:
+        linear-gradient(to right, rgba(29, 78, 216, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(29, 78, 216, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    body.projector-mode {
+      font-size: 1.15rem;
+    }
+    body.projector-mode .katex {
+      font-size: 1.2em;
+    }
+
+    input[type="range"] {
+      accent-color: #1D4ED8;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-tool {
+      animation: spinSlow 4s linear infinite;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="blueprint-bg text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-navy">
+
+  <!-- ===================================================================== -->
+  <!-- STICKY NAVIGATION BAR                                                 -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-navy text-white flex items-center justify-center font-display font-bold text-lg shadow-sm">
+            4.2
+          </div>
+          <div class="hidden sm:block leading-tight">
+            <div class="font-display font-bold text-navy text-sm md:text-base">เสาเข็มที่นิยมใช้ในประเทศไทย</div>
+            <div class="text-xs text-slate-500">วิศวกรรมฐานราก • หน้า 108–121</div>
+          </div>
+        </div>
+
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-medium">
+          <a href="#mod-1" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-engblue hover:bg-blue-50 transition">1. เสาเข็มตอก</a>
+          <a href="#mod-2" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-engblue hover:bg-blue-50 transition">2. เจาะแห้ง</a>
+          <a href="#mod-3" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-engblue hover:bg-blue-50 transition">3. เจาะเปียก</a>
+          <a href="#mod-4" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-engblue hover:bg-blue-50 transition">4. ปัจจัย 7 ข้อ</a>
+          <a href="#mod-5" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-engblue hover:bg-blue-50 transition">5. สมการ & ตัวอย่าง</a>
+          <a href="#mod-6" class="px-3 py-1.5 rounded-lg text-slate-600 hover:text-engblue hover:bg-blue-50 transition">6. แบบทดสอบ</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <button id="btn-projector" type="button" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium border border-slate-300 bg-slate-50 hover:bg-navy hover:text-white hover:border-navy transition flex items-center gap-1.5">
+            <span>📽️</span>
+            <span class="hidden sm:inline">โหมดโปรเจกเตอร์</span>
+          </button>
+          <button id="btn-mobile-menu" type="button" class="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100" aria-label="เปิดเมนู">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobile-nav" class="hidden lg:hidden pb-3 pt-1 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-sm">
+        <a href="#mod-1" class="px-3 py-2 rounded-lg bg-slate-50 hover:bg-blue-50 text-slate-700 font-medium">1. เสาเข็มตอก</a>
+        <a href="#mod-2" class="px-3 py-2 rounded-lg bg-slate-50 hover:bg-blue-50 text-slate-700 font-medium">2. เจาะแห้ง</a>
+        <a href="#mod-3" class="px-3 py-2 rounded-lg bg-slate-50 hover:bg-blue-50 text-slate-700 font-medium">3. เจาะเปียก</a>
+        <a href="#mod-4" class="px-3 py-2 rounded-lg bg-slate-50 hover:bg-blue-50 text-slate-700 font-medium">4. ปัจจัย 7 ข้อ</a>
+        <a href="#mod-5" class="px-3 py-2 rounded-lg bg-slate-50 hover:bg-blue-50 text-slate-700 font-medium">5. สมการ & ตัวอย่าง</a>
+        <a href="#mod-6" class="px-3 py-2 rounded-lg bg-slate-50 hover:bg-blue-50 text-slate-700 font-medium">6. แบบทดสอบ</a>
+      </div>
+    </div>
+    <div class="h-1 w-full bg-slate-100">
+      <div id="scroll-progress" class="h-full bg-gradient-to-r from-engblue via-blue-500 to-soilamber transition-all duration-150" style="width: 0%;"></div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- HERO SECTION                                                          -->
+  <!-- ===================================================================== -->
+  <section class="relative overflow-hidden bg-navy text-white border-b border-slate-800">
+    <div class="absolute inset-0 opacity-15" style="background-image: radial-gradient(#60A5FA 1px, transparent 1px); background-size: 24px 24px;"></div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-14 relative z-10">
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs sm:text-sm font-medium mb-4">
+            <span>🏗️ วิศวกรรมฐานราก (Foundation Engineering)</span>
+            <span>•</span>
+            <span>ผศ.ดร.พรพจน์ ตันเส็ง (หน้า 108–121)</span>
+          </div>
+          <h1 class="font-display text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-4 leading-tight">
+            บทที่ 4.2 เสาเข็มที่นิยมใช้ในประเทศไทย<br />
+            <span class="text-blue-400 font-semibold text-xl sm:text-2xl">Driven Piles, Bored Piles & 7 Factors Affecting Pile Capacity</span>
+          </h1>
+          <p class="text-slate-300 text-base sm:text-lg max-w-3xl leading-relaxed mb-6">
+            สื่อการสอนอินเทอร์แอคทีฟระดับมหาวิทยาลัย ครบทุกภาพและตารางอ้างอิงตรงตามตำรา (รูปที่ 4-12 ถึง 4-28 และตารางที่ 4-2) เพื่อให้นักศึกษาเห็นกลไกเครื่องจักรตอก-เจาะเสาเข็ม และพฤติกรรมชั้นดินจริงหน้างานในประเทศไทย
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a href="#mod-1" class="px-5 py-2.5 rounded-xl bg-engblue hover:bg-blue-600 text-white font-display font-medium text-sm sm:text-base shadow-lg transition">
+              เริ่มเรียน 4.2.1 เสาเข็มตอก ↓
+            </a>
+            <a href="#mod-4" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 font-display font-medium text-sm sm:text-base transition">
+              ดูห้องทดลองปัจจัย 7 ประการ
+            </a>
+          </div>
+        </div>
+        <div class="lg:col-span-4 grid grid-cols-2 gap-3">
+          <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700">
+            <div class="text-2xl font-display font-bold text-amber-400">5 ระบบ</div>
+            <div class="text-xs text-slate-300 mt-1">เครื่องตอกเสาเข็ม (รูป 4-12) + Helmet/Cushion</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700">
+            <div class="text-2xl font-display font-bold text-blue-400">4 หัวเจาะ</div>
+            <div class="text-xs text-slate-300 mt-1">Soil/Rock Auger, Bucket, Core Barrel</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700">
+            <div class="text-2xl font-display font-bold text-emerald-400">7 ปัจจัย</div>
+            <div class="text-xs text-slate-300 mt-1">ค่า K, ผิว, เบนโทไนท์, อายุ, ปลายเข็ม, อัดปูน, Drawdown</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-800/80 border border-slate-700">
+            <div class="text-2xl font-display font-bold text-sky-400">รูป 4-12–28</div>
+            <div class="text-xs text-slate-300 mt-1">อ้างอิงเลขรูปและตาราง 4-2 ตรงตามตำรา</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-16">
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 1: 4.2.1 เสาเข็มตอกและเครื่องจักรตอก (รูปที่ 4-12 ถึง 4-15)    -->
+    <!-- ===================================================================== -->
+    <section id="mod-1" class="scroll-mt-20 space-y-6">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider text-engblue font-bold">Module 01 • หัวข้อ 4.2.1 (รูปที่ 4-12 ถึง 4-15)</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy mt-1">เสาเข็มตอกและเครื่องจักรตอกเสาเข็ม</h2>
+        <p class="text-slate-600 mt-1">ทดลองเปรียบเทียบหลักการทำงานของเครื่องตอก 5 ระบบ (Vesic 1977) และทดสอบหน้าที่ของหมวกครอบกับหมอนรองหัวเสาเข็ม</p>
+      </div>
+
+      <!-- 1A: 5 Hammer Systems Lab (Fig 4-12) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button data-hammer="drop" class="hammer-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-display font-semibold bg-engblue text-white">(a) Drop Hammer</button>
+            <button data-hammer="single" class="hammer-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-display font-semibold bg-white border border-slate-300 text-slate-700">(b) Single-acting</button>
+            <button data-hammer="double" class="hammer-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-display font-semibold bg-white border border-slate-300 text-slate-700">(c) Double-acting</button>
+            <button data-hammer="diesel" class="hammer-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-display font-semibold bg-white border border-slate-300 text-slate-700">(d) Diesel Hammer</button>
+            <button data-hammer="vibro" class="hammer-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-display font-semibold bg-white border border-slate-300 text-slate-700">(e) Vibratory</button>
+          </div>
+          <span class="text-xs font-mono text-slate-500">อ้างอิง รูปที่ 4-12 (Vesic 1977)</span>
+        </div>
+
+        <div class="grid lg:grid-cols-12">
+          <div class="lg:col-span-7 p-4 bg-slate-900/5">
+            <div class="w-full h-[360px] rounded-xl overflow-hidden border border-slate-300 bg-sky-50 relative">
+              <canvas id="hammer-canvas" class="w-full h-full block"></canvas>
+              <div id="hammer-badge" class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-navy/85 text-white text-xs font-display">
+                (a) Drop Hammer — ปั้นจั่นโครงเหล็ก (4.2.1.1)
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 p-5 border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+              <div id="hammer-info" class="p-4 rounded-xl bg-blue-50/70 border border-blue-100 text-sm text-slate-700 leading-relaxed">
+                <strong class="text-navy font-display block mb-1">4.2.1.1 ปั้นจั่นโครงเหล็ก (Drop Hammer) — รูปที่ 4-13a</strong>
+                แท่นตอกโครงเหล็กสูง <strong>8–30 ม.</strong> ยกลูกตุ้มเหล็กด้วยรอกสูง <strong>0.3–1.2 ม.</strong> แล้วปล่อยตกอิสระ นิยมใช้มากในไทยเพราะราคาถูก แต่ควบคุมระยะยกได้ไม่แม่นยำเท่าไฮดรอลิกส์
+              </div>
+
+              <!-- Sliders -->
+              <div class="space-y-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div>
+                  <div class="flex justify-between text-xs font-medium mb-1">
+                    <span>ระยะยกลูกตุ้ม ($H$)</span>
+                    <span id="drop-h-val" class="font-mono font-bold text-engblue">0.80 ม.</span>
+                  </div>
+                  <input id="drop-h-slider" type="range" min="0.3" max="1.2" step="0.1" value="0.8" class="w-full" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-medium mb-1">
+                    <span>น้ำหนักลูกตุ้ม ($W_h$)</span>
+                    <span id="drop-w-val" class="font-mono font-bold text-soilamber">3.5 ตัน</span>
+                  </div>
+                  <input id="drop-w-slider" type="range" min="1.5" max="7.0" step="0.5" value="3.5" class="w-full" />
+                </div>
+                <div class="pt-2 border-t border-slate-200 flex justify-between items-center text-xs">
+                  <span class="text-slate-600">พลังงานศักย์ต่อการตอก ($E = W_h \cdot H$):</span>
+                  <span id="drop-e-val" class="font-mono font-bold text-navy text-sm">2.80 t·m</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-notes 4.2.1.2 & 4.2.1.3 -->
+            <div class="grid grid-cols-2 gap-2.5 text-xs">
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="font-display font-bold text-soilamber">4.2.1.2 ปั้นจั่นไฮดรอลิกส์</div>
+                <p class="text-slate-600 mt-1">ติดตั้งบนรถเครนตีนตะขาบ (รูป 4-13b, 4-15) คุมระยะยกแม่นยำกว่าโครงเหล็ก</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
+                <div class="font-display font-bold text-navy">4.2.1.3 ดีเซล / ไอน้ำ</div>
+                <p class="text-slate-600 mt-1">ไม่ค่อยนิยมในไทย เนื่องจากมีควันดำและเสียงดังรบกวนชุมชน</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1B: Helmet & Cushion Lab (Fig 4-14) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded bg-amber-100 text-soilamber font-mono text-xs font-bold">รูปที่ 4-14 • Interactive Impact Lab</span>
+            <h3 class="font-display text-lg font-bold text-navy mt-1">ห้องทดลองหมวกครอบหัวเสาเข็ม (Helmet) และหมอนรอง (Cushion)</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="inline-flex items-center gap-2 text-sm font-medium cursor-pointer">
+              <input id="chk-helmet" type="checkbox" checked class="w-4 h-4 accent-engblue rounded" />
+              <span>หมวกครอบเหล็ก (Helmet)</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-sm font-medium cursor-pointer">
+              <input id="chk-cushion" type="checkbox" checked class="w-4 h-4 accent-engblue rounded" />
+              <span>หมอนไม้หน้าสาม/กระสอบ (Cushion)</span>
+            </label>
+            <button id="btn-strike" type="button" class="px-4 py-2 rounded-xl bg-soilamber hover:bg-amber-700 text-white font-display font-semibold text-sm shadow-sm transition">
+              🔨 ปล่อยตุ้มกระแทก!
+            </button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-5 h-[240px] rounded-xl border border-slate-200 bg-slate-50 overflow-hidden">
+            <canvas id="cushion-canvas" class="w-full h-full block"></canvas>
+          </div>
+          <div class="lg:col-span-7 space-y-3">
+            <div class="h-[170px] rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <canvas id="stress-canvas" class="w-full h-full block"></canvas>
+            </div>
+            <div id="cushion-status" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-900 font-medium">
+              ✅ ใส่หมวกครอบและหมอนรองครบ: ไม้หน้าสามและกระสอบช่วยดูดซับแรงกระแทก แรงถ่ายลงเสาเข็มอย่างนุ่มนวล ไม่เกินกำลังคอนกรีต
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 2: 4.2.2.1 เสาเข็มเจาะแบบแห้ง (รูปที่ 4-16 ถึง 4-18)           -->
+    <!-- ===================================================================== -->
+    <section id="mod-2" class="scroll-mt-20 space-y-6">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider text-engblue font-bold">Module 02 • หัวข้อ 4.2.2.1 (รูปที่ 4-16 ถึง 4-18)</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy mt-1">เสาเข็มเจาะแบบแห้ง (Dry Process Bored Pile)</h2>
+        <p class="text-slate-600 mt-1">ศึกษาเครื่องเจาะแบบสามขา (Tripod) ขั้นตอนการก่อสร้าง 6 ขั้นตอน และอันตรายเมื่อเจาะพบน้ำใต้ดินในชั้นทราย</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="font-display font-bold text-navy text-base">1. เครื่องเจาะแบบสามขา (Tripod — รูปที่ 4-16)</div>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">ใช้แรงงานคนควบคู่รอกสลิง ค่าขนย้ายต่ำมาก เหมาะกับโครงการขนาดเล็ก บ้านพักอาศัย หรือพื้นที่ซอยแคบที่มีจำนวนต้นน้อย (Ø0.35–0.60 ม.)</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="font-display font-bold text-navy text-base">2. เครื่องเจาะสว่านหมุน (Rotary Drilling Rig — รูปที่ 4-18)</div>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">ใช้เครื่องจักรหมุนสว่านเจาะดินในพื้นที่แห้งหรือดินเหนียวแข็งที่ผนังหลุมทรงตัวได้เอง ทำงานรวดเร็วกว่าสามขามาก</p>
+        </div>
+      </div>
+
+      <!-- 6-Step Tripod Canvas (Fig 4-17) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="dry-prev" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-medium hover:bg-slate-100">◀ ย้อนกลับ</button>
+            <button id="dry-auto" class="px-3 py-1.5 rounded-lg bg-engblue text-white text-xs font-medium hover:bg-blue-700">▶ เล่นอัตโนมัติ</button>
+            <button id="dry-next" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-xs font-medium hover:bg-slate-100">ถัดไป ▶</button>
+            <span id="dry-step-label" class="ml-2 text-xs font-mono font-bold text-navy">ขั้นตอน 1 / 6</span>
+          </div>
+
+          <!-- Hazard Toggle -->
+          <label class="inline-flex items-center gap-2 cursor-pointer px-3 py-1.5 rounded-xl bg-red-50 border border-red-200">
+            <input id="dry-hazard-toggle" type="checkbox" class="w-4 h-4 accent-red-600" />
+            <span class="text-xs font-display font-semibold text-red-700">⚠️ จำลองน้ำใต้ดินสูงเข้าชั้นทราย</span>
+          </label>
+        </div>
+
+        <div class="grid lg:grid-cols-12">
+          <div class="lg:col-span-7 p-4 bg-slate-900/5">
+            <div class="w-full h-[360px] rounded-xl border border-slate-300 bg-sky-50 overflow-hidden relative">
+              <canvas id="dry-canvas" class="w-full h-full block"></canvas>
+              <div class="absolute top-3 left-3 px-3 py-1 rounded-lg bg-navy/85 text-white text-xs font-display">
+                รูปที่ 4-17 ขั้นตอนการก่อสร้างเสาเข็มเจาะแบบสามขา
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-5 p-5 border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col justify-between gap-4">
+            <div class="space-y-2" id="dry-steps-list">
+              <!-- Populated by JS -->
+            </div>
+            <div id="dry-hazard-box" class="hidden p-3.5 rounded-xl bg-red-50 border border-red-300 text-xs text-red-900 leading-relaxed">
+              <strong>⚠️ อันตรายจากน้ำใต้ดินในระบบแห้ง:</strong> เมื่อเจาะทะลุเข้าชั้นทรายที่มีน้ำใต้ดินสูง น้ำจะไหลทะลักเข้าหลุมเจาะทำให้ผนังหลุมพังทลายและเกิดดินหลวมตกค้างที่ปลายเสาเข็ม ส่งผลให้กำลังรับแรงปลายเข็ม ($Q_b$) ลดลงอย่างมาก!
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 3: 4.2.2.2 เสาเข็มเจาะแบบเปียกและคลังหัวเจาะ (รูป 4-19 ถึง 4-22)-->
+    <!-- ===================================================================== -->
+    <section id="mod-3" class="scroll-mt-20 space-y-6">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider text-engblue font-bold">Module 03 • หัวข้อ 4.2.2.2 (รูปที่ 4-19 ถึง 4-22)</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy mt-1">เสาเข็มเจาะแบบเปียก (Wet Process) และคลังหัวเจาะ</h2>
+        <p class="text-slate-600 mt-1">ระบบ Rotary Drill ที่นิยมใช้มากที่สุดในอาคารสูงและสะพานในกรุงเทพฯ พร้อมคลังหัวเจาะ 4 ชนิดและกล้องจุลทรรศน์เบนโทไนท์ vs โพลีเมอร์</p>
+      </div>
+
+      <!-- 3A: Rotary Rig 2 Types (Fig 4-19) & 4 Drilling Tools (Fig 4-20) -->
+      <div class="grid lg:grid-cols-12 gap-6">
+        <!-- Fig 4-19 -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <span class="px-2.5 py-0.5 rounded bg-blue-100 text-engblue font-mono text-xs font-bold">รูปที่ 4-19 • Rotary Drilling Rig</span>
+          <h3 class="font-display font-bold text-navy text-base">รถเครนเจาะระบบ Rotary Drill 2 ประเภท</h3>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-display font-bold text-navy mb-1">(a) แบบติดตั้งไม่ตายตัว</div>
+              <p class="text-slate-600">นำชุดหัวเจาะและ <strong>Kelly bar</strong> ไปติดบนรถเครนตีนตะขาบ เมื่อเลิกใช้สามารถถอดออกเพื่อใช้รถเครนยกของได้</p>
+            </div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="font-display font-bold text-navy mb-1">(b) แบบติดตั้งตายตัว</div>
+              <p class="text-slate-600">เครื่องเจาะเฉพาะทางที่ติดตั้งตายตัวบนรถตีนตะขาบ แรงบิดสูง เจาะได้ลึกและรวดเร็วกว่า</p>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-slate-700">
+            <strong>Kelly Bar:</strong> แกนเหล็กสวมซ้อนกันแบบยืดหดได้ ทำหน้าที่ส่งแรงบิด (Torque) และแรงกดจากหัวเจาะลงสู่ก้นหลุมลึกกว่า 60 ม.
+          </div>
+        </div>
+
+        <!-- Fig 4-20: 4 Drilling Tools -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <span class="px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono text-xs font-bold">รูปที่ 4-20 • คลังหัวเจาะดิน 4 ชนิด</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button data-tool="soil" class="tool-btn px-2.5 py-1 rounded-lg text-xs font-display font-semibold bg-engblue text-white">(a) Soil Auger</button>
+              <button data-tool="rock" class="tool-btn px-2.5 py-1 rounded-lg text-xs font-display font-semibold bg-slate-100 text-slate-700">(b) Rock Auger</button>
+              <button data-tool="bucket" class="tool-btn px-2.5 py-1 rounded-lg text-xs font-display font-semibold bg-slate-100 text-slate-700">(c) Bucket</button>
+              <button data-tool="core" class="tool-btn px-2.5 py-1 rounded-lg text-xs font-display font-semibold bg-slate-100 text-slate-700">(d) Core Barrel</button>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-12 gap-4 items-center">
+            <div class="sm:col-span-5 flex justify-center bg-slate-50 rounded-xl border border-slate-200 p-4">
+              <svg id="tool-svg" viewBox="0 0 160 160" class="w-36 h-36"></svg>
+            </div>
+            <div class="sm:col-span-7 space-y-2">
+              <h4 id="tool-title" class="font-display font-bold text-navy text-base">(a) หัวเจาะดินแบบสว่าน (Soil Auger)</h4>
+              <p id="tool-desc" class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                ใบสว่านเกลียวเหล็กสำหรับเจาะชั้นดินเหนียวอ่อนถึงดินเหนียวแข็งในสภาพแห้ง (เหนือระดับสารละลายเบนโทไนท์) ตัดและลำเลียงดินขึ้นมาได้รวดเร็ว
+              </p>
+              <div id="tool-soil" class="inline-block px-3 py-1 rounded-lg bg-blue-50 text-engblue text-xs font-semibold">
+                เหมาะกับ: ดินเหนียวอ่อน / ดินเหนียวแข็ง (ช่วงต้นของหลุม)
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3B: 5-Step Wet Process Animation (Fig 4-21) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5">
+            <button data-wstep="1" class="wstep-btn px-3 py-1.5 rounded-lg text-xs font-display font-semibold bg-engblue text-white">1. ปัก Casing</button>
+            <button data-wstep="2" class="wstep-btn px-3 py-1.5 rounded-lg text-xs font-display font-semibold bg-white border border-slate-300 text-slate-700">2. เจาะ+เบนโทไนท์</button>
+            <button data-wstep="3" class="wstep-btn px-3 py-1.5 rounded-lg text-xs font-display font-semibold bg-white border border-slate-300 text-slate-700">3. หย่อนเหล็กเสริม</button>
+            <button data-wstep="4" class="wstep-btn px-3 py-1.5 rounded-lg text-xs font-display font-semibold bg-white border border-slate-300 text-slate-700">4. เทคอนกรีต Tremie</button>
+            <button data-wstep="5" class="wstep-btn px-3 py-1.5 rounded-lg text-xs font-display font-semibold bg-white border border-slate-300 text-slate-700">5. ถอน Casing</button>
+          </div>
+          <span class="text-xs font-mono text-slate-500">อ้างอิง รูปที่ 4-21</span>
+        </div>
+
+        <div class="grid lg:grid-cols-12">
+          <div class="lg:col-span-7 p-4 bg-slate-900/5">
+            <div class="w-full h-[340px] rounded-xl border border-slate-300 bg-sky-50 overflow-hidden relative">
+              <canvas id="wet-canvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+          <div class="lg:col-span-5 p-5 border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col justify-between gap-4">
+            <div id="wet-step-desc" class="p-4 rounded-xl bg-blue-50 border border-blue-100 text-sm text-slate-700 leading-relaxed">
+              <strong class="text-navy font-display block mb-1">ขั้นที่ 1: ตอกปลอกเหล็กชั่วคราว (Temporary Casing)</strong>
+              ใช้ Vibro Hammer กด/สั่นปลอกเหล็กยาว 12–15 ม. ผ่านชั้นดินเหนียวอ่อนเพื่อป้องกันผนังหลุมด้านบนพังทลาย
+            </div>
+
+            <!-- Fig 4-22: Microscope Bentonite vs Polymer -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-display font-bold text-navy">🔬 กล้องจุลทรรศน์ผนังหลุม (รูปที่ 4-22)</span>
+                <div class="flex gap-1">
+                  <button id="btn-bentonite" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-soilamber text-white">เบนโทไนท์</button>
+                  <button id="btn-polymer" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white border border-slate-300 text-slate-700">โพลีเมอร์</button>
+                </div>
+              </div>
+              <div id="micro-view" class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-slate-700 leading-relaxed">
+                <strong>สารละลายเบนโทไนท์ (Bentonite):</strong> เกิดแผ่นฟิล์มโคลนบางๆ (<strong>Filter Cake</strong>) เคลือบผนังหลุมร่วมกับแรงดัน Hydrostatic กันดินพัง แต่ต้องควบคุมความหนาฟิล์มไม่ให้มากเกินไปเพราะจะลดแรงเสียดทานผิว
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 4: 4.2.3 ปัจจัย 7 ประการที่มีผลต่อกำลังรับน้ำหนัก (รูป 4-23–28) -->
+    <!-- ===================================================================== -->
+    <section id="mod-4" class="scroll-mt-20 space-y-5">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider text-engblue font-bold">Module 04 • หัวข้อ 4.2.3 (รูปที่ 4-23 ถึง 4-28 & ตารางที่ 4-2)</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy mt-1">ปัจจัย 7 ประการที่มีผลกระทบต่อกำลังรับน้ำหนักของเสาเข็ม</h2>
+      </div>
+
+      <!-- 7 Sub-tabs -->
+      <div class="flex flex-wrap gap-1.5">
+        <button data-f="1" class="f-tab px-3 py-2 rounded-xl text-xs font-display font-semibold bg-navy text-white">4.2.3.1 วิธีสร้าง (ค่า K)</button>
+        <button data-f="2" class="f-tab px-3 py-2 rounded-xl text-xs font-display font-semibold bg-white border border-slate-300 text-slate-700">4.2.3.2 ความขรุขระผิว</button>
+        <button data-f="3" class="f-tab px-3 py-2 rounded-xl text-xs font-display font-semibold bg-white border border-slate-300 text-slate-700">4.2.3.3 เบนโทไนท์</button>
+        <button data-f="4" class="f-tab px-3 py-2 rounded-xl text-xs font-display font-semibold bg-white border border-slate-300 text-slate-700">4.2.3.4 อายุเสาเข็ม</button>
+        <button data-f="5" class="f-tab px-3 py-2 rounded-xl text-xs font-display font-semibold bg-white border border-slate-300 text-slate-700">4.2.3.5 ดินที่ปลายเข็ม</button>
+        <button data-f="6" class="f-tab px-3 py-2 rounded-xl text-xs font-display font-semibold bg-white border border-slate-300 text-slate-700">4.2.3.6 อัดฉีดน้ำปูน</button>
+        <button data-f="7" class="f-tab px-3 py-2 rounded-xl text-xs font-display font-semibold bg-white border border-slate-300 text-slate-700">4.2.3.7 Drawdown</button>
+      </div>
+
+      <!-- Panel 1: 4.2.3.1 Table 4-2 & K -->
+      <div id="fpanel-1" class="f-panel bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+        <div class="grid lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-3">
+            <h3 class="font-display font-bold text-navy text-lg">4.2.3.1 กรรมวิธีการก่อสร้างและค่าสัมประสิทธิ์แรงดันดินด้านข้าง ($K$) — ตารางที่ 4-2</h3>
+            <p class="text-sm text-slate-600">แรงเสียดทานผิวในชั้นทรายขึ้นกับหน่วยแรงด้านข้าง $\sigma_h = K \sigma'_v$ โดยเสาเข็มเจาะทำให้ดินรอบข้างคลายตัว (ค่า $K$ ลดลง) ส่วนเสาเข็มตอกอัดดินให้แน่นขึ้น (ค่า $K$ เพิ่มขึ้น)</p>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-navy text-white font-display">
+                  <tr>
+                    <th class="p-3">วิธีการก่อสร้างเสาเข็ม</th>
+                    <th class="p-3">ขณะติดตั้ง ($K$)</th>
+                    <th class="p-3">หลังติดตั้งเสร็จ ($K$)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr class="bg-emerald-50/40">
+                    <td class="p-3 font-semibold text-navy">เสาเข็มเจาะ (Bored Pile)</td>
+                    <td class="p-3 font-mono">0 (ขุดดินออก)</td>
+                    <td class="p-3 font-mono font-bold text-emerald-700">0.1 – 0.4</td>
+                  </tr>
+                  <tr class="bg-amber-50/40">
+                    <td class="p-3 font-semibold text-navy">เสาเข็มตอก (Driven Pile)</td>
+                    <td class="p-3 font-mono">0.3 – 0.6</td>
+                    <td class="p-3 font-mono font-bold text-soilamber">0.75 – 4.0</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="lg:col-span-5 p-4 rounded-xl bg-slate-50 border border-slate-200 text-center space-y-3">
+            <div class="flex justify-center gap-2">
+              <button id="k-btn-bored" class="px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white">เสาเข็มเจาะ (ดินหลวม)</button>
+              <button id="k-btn-driven" class="px-3 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700">เสาเข็มตอก (ดินแน่น)</button>
+            </div>
+            <div id="k-visual-desc" class="p-3 rounded-lg bg-white border border-slate-200 text-xs text-slate-700">
+              <strong>เสาเข็มเจาะ:</strong> ดินรอบผนังหลุมคลายตัวและเคลื่อนเข้าหาหลุมเล็กน้อย ทำให้ค่า $K \approx 0.1 - 0.4$ (ต่ำกว่า $K_0$)
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: 4.2.3.2 Surface Roughness (Fig 4-23) -->
+      <div id="fpanel-2" class="f-panel hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h3 class="font-display font-bold text-navy text-lg mb-2">4.2.3.2 ความขรุขระของผิวเสาเข็ม (รูปที่ 4-23 Flemming & Sliwinski 1977)</h3>
+        <div class="grid md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-6 space-y-4">
+            <p class="text-sm text-slate-600">เสาเข็มหล่อในที่มีผิวคอนกรีตขรุขระแนบติดกับเนื้อดิน ทำให้มุมเสียดทานผิวสัมผัส ($\delta/\phi$) สูงกว่าเสาเข็มหล่อสำเร็จที่มีผิวเรียบ</p>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex justify-between text-xs font-medium">
+                <span>ปรับความขรุขระผิว ($\delta/\phi$)</span>
+                <span id="rough-val" class="font-mono font-bold text-engblue">0.75 (ปานกลาง)</span>
+              </div>
+              <input id="rough-slider" type="range" min="0.50" max="1.00" step="0.05" value="0.75" class="w-full" />
+              <div class="flex justify-between text-xs text-slate-500">
+                <span>0.50 (เหล็ก/หล่อสำเร็จเรียบ)</span>
+                <span>1.00 (หล่อในที่ขรุขระมาก)</span>
+              </div>
+            </div>
+          </div>
+          <div class="md:col-span-6 p-4 rounded-xl bg-blue-50/50 border border-blue-100 text-center">
+            <div class="text-xs font-display font-bold text-navy mb-2">แรงเสียดทานผิวสัมพัทธ์ ($\tan\delta / \tan\phi$)</div>
+            <div id="rough-bar-wrap" class="h-8 bg-slate-200 rounded-full overflow-hidden max-w-md mx-auto">
+              <div id="rough-bar" class="h-full bg-engblue transition-all duration-150 flex items-center justify-end pr-3 text-white text-xs font-mono font-bold" style="width: 72%;">72%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 3: 4.2.3.3 Bentonite (Fig 4-24) -->
+      <div id="fpanel-3" class="f-panel hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h3 class="font-display font-bold text-navy text-lg mb-2">4.2.3.3 ผลของสารละลายเบนโทไนท์ (รูปที่ 4-24 Flemming & Sliwinski 1977)</h3>
+        <div class="grid md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-5 text-sm text-slate-600 space-y-2">
+            <p>จากการเปรียบเทียบกราฟ Load-Settlement พบว่าหากควบคุมคุณภาพสารละลายเบนโทไนท์ได้ดีและไม่ทิ้งหลุมเจาะไว้นานเกินไป กำลังรับน้ำหนักของเสาเข็มเจาะที่ใช้เบนโทไนท์จะใกล้เคียงกับแบบแห้ง</p>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-slate-700">
+              <strong>ข้อควรระวัง:</strong> หากทิ้งหลุมเจาะนานเกินไป Filter Cake จะหนาตัวขึ้นและลดแรงเสียดทานผิวอย่างชัดเจน
+            </div>
+          </div>
+          <div class="md:col-span-7">
+            <svg viewBox="0 0 420 200" class="w-full h-auto rounded-xl border border-slate-200 bg-slate-50">
+              <line x1="45" y1="20" x2="45" y2="170" stroke="#334155" stroke-width="1.5"/>
+              <line x1="45" y1="20" x2="390" y2="20" stroke="#334155" stroke-width="1.5"/>
+              <text x="220" y="14" text-anchor="middle" font-size="10" fill="#0F172A" font-family="Prompt">แรงกดที่หัวเสาเข็ม (Load)</text>
+              <text x="15" y="100" transform="rotate(-90 15 100)" text-anchor="middle" font-size="10" fill="#0F172A" font-family="Prompt">การทรุดตัว</text>
+              <!-- Dry curve -->
+              <path d="M45,20 Q240,30 330,155" fill="none" stroke="#1D4ED8" stroke-width="2.5"/>
+              <!-- Bentonite curve -->
+              <path d="M45,20 Q220,38 305,155" fill="none" stroke="#B45309" stroke-width="2.5" stroke-dasharray="5,3"/>
+              <text x="335" y="150" font-size="10" fill="#1D4ED8" font-weight="bold" font-family="Prompt">แบบแห้ง</text>
+              <text x="235" y="165" font-size="10" fill="#B45309" font-weight="bold" font-family="Prompt">ใช้เบนโทไนท์ (คุมคุณภาพดี)</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 4: 4.2.3.4 Setup Effect (Fig 4-25) -->
+      <div id="fpanel-4" class="f-panel hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h3 class="font-display font-bold text-navy text-lg mb-2">4.2.3.4 ผลเนื่องจากอายุของเสาเข็มหลังตอก (Setup Effect — รูปที่ 4-25 Tomlinson 1995)</h3>
+        <div class="grid md:grid-cols-12 gap-6 items-center">
+          <div class="md:col-span-5 space-y-3">
+            <p class="text-sm text-slate-600">ขณะตอกเสาเข็มในดินเหนียว ดินรอบข้างจะถูกรบกวนและเสียกำลังชั่วคราว แต่เมื่อเวลาผ่านไปประมาณ <strong>1 เดือน</strong> ดินจะอัดตัวคายน้ำและคืนกำลังจนสูงกว่าเดิม (Teng 1984)</p>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex justify-between text-xs font-medium">
+                <span>อายุหลังตอกเสาเข็ม (วัน)</span>
+                <span id="age-val" class="font-mono font-bold text-engblue">30 วัน</span>
+              </div>
+              <input id="age-slider" type="range" min="1" max="365" step="1" value="30" class="w-full" />
+              <div class="text-xs font-mono text-emerald-700 font-bold" id="age-cap">กำลังรับน้ำหนักสัมพัทธ์: ~100% (คืนกำลังสมบูรณ์)</div>
+            </div>
+          </div>
+          <div class="md:col-span-7 h-[200px] rounded-xl border border-slate-200 bg-white overflow-hidden">
+            <canvas id="setup-canvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 5: 4.2.3.5 Soil at Tip (Fig 4-26) -->
+      <div id="fpanel-5" class="f-panel hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <h3 class="font-display font-bold text-navy text-lg">4.2.3.5 ชนิดของชั้นดินที่ปลายเสาเข็ม (รูปที่ 4-26)</h3>
+          <label class="inline-flex items-center gap-2 cursor-pointer px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-display font-semibold text-soilamber">
+            <input id="tip-clay-toggle" type="checkbox" class="w-4 h-4 accent-soilamber" />
+            <span>จำลองมีชั้นดินเหนียวอ่อนใต้ชั้นทราย</span>
+          </label>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4 text-sm">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-display font-bold text-slate-700">เสาเข็ม A (ยาวกว่า แต่ปลายอยู่ในดินเหนียว)</div>
+            <p class="text-xs text-slate-600 mt-1">แรงต้านปลายเข็มต่ำกว่ามาก ทำให้กำลังรับน้ำหนักรวมน้อยกว่าและมีการทรุดตัวมากกว่า</p>
+          </div>
+          <div class="p-4 rounded-xl bg-blue-50 border border-blue-200">
+            <div class="font-display font-bold text-engblue">เสาเข็ม B (สั้นกว่า แต่ปลายวางในชั้นทรายแน่น)</div>
+            <p class="text-xs text-slate-600 mt-1">ชั้นทรายแน่นให้หน่วยแรงต้านปลายเข็ม ($q_b$) สูงมาก จึงรับน้ำหนักได้มากกว่าและทรุดตัวน้อยกว่า</p>
+          </div>
+        </div>
+        <div id="tip-warning" class="hidden mt-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900">
+          <strong>⚠️ ข้อควรระวังสำคัญ:</strong> แม้ปลายเสาเข็มจะวางอยู่ในชั้นทรายแน่น แต่หากใต้ชั้นทรายบางๆ นั้นยังมี <strong>ชั้นดินเหนียวอ่อน</strong> รองรับอยู่ แรงที่ถ่ายลงปลายเข็มจะทำให้เกิดการทรุดตัวแบบ Consolidation ในระยะยาวได้!
+        </div>
+      </div>
+
+      <!-- Panel 6: 4.2.3.6 Base Grouting (Fig 4-27) -->
+      <div id="fpanel-6" class="f-panel hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h3 class="font-display font-bold text-navy text-lg">4.2.3.6 การอัดฉีดน้ำปูนที่ปลายเสาเข็ม (Base Grouting — รูปที่ 4-27)</h3>
+          <button id="btn-grout" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-display font-semibold transition">
+            💉 เริ่มปั๊มน้ำปูนอัดฉีดปลายเข็ม
+          </button>
+        </div>
+        <div class="grid md:grid-cols-12 gap-5 items-center">
+          <div class="md:col-span-6 text-sm text-slate-600 space-y-2">
+            <p>ปั๊มน้ำปูนซีเมนต์ผ่านท่อที่เตรียมไว้ในโครงเหล็กลงไปที่ปลายเสาเข็มในชั้นทราย เพื่ออัดแน่นดินหลวมที่ก้นหลุมเจาะและเพิ่มพื้นที่รับแรงที่ปลายเข็ม</p>
+            <div id="grout-status" class="p-3 rounded-xl bg-slate-100 text-xs font-medium text-slate-700">
+              สถานะ: ยังไม่ได้อัดฉีดน้ำปูน (ปลายเข็มมีดินหลวมจากการเจาะ)
+            </div>
+          </div>
+          <div class="md:col-span-6 p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-xs font-display font-bold text-navy mb-2">กำลังรับแรงกดที่ปลายเข็ม ($Q_b$)</div>
+            <div class="space-y-2 text-xs font-mono">
+              <div>ก่อนอัดฉีด: <div class="h-4 bg-slate-300 rounded w-3/5 inline-block align-middle ml-2"></div> 100%</div>
+              <div>หลังอัดฉีด: <div id="grout-bar" class="h-4 bg-emerald-600 rounded transition-all duration-700 inline-block align-middle ml-2" style="width: 60%;"></div> <span id="grout-pct">100%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 7: 4.2.3.7 Piezometric Drawdown (Fig 4-28) -->
+      <div id="fpanel-7" class="f-panel hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h3 class="font-display font-bold text-navy text-lg mb-2">4.2.3.7 ปรากฏการณ์ Piezometric Drawdown ในชั้นดินกรุงเทพฯ (รูปที่ 4-28)</h3>
+        <div class="grid lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-3">
+            <p class="text-sm text-slate-600">การสูบน้ำบาดาลในอดีตทำให้แรงดันน้ำใต้ดิน ($u$) ลดลงต่ำกว่าระดับ Hydrostatic ส่งผลให้หน่วยแรงประสิทธิผล $\sigma'_v = \sigma_v - u$ เพิ่มสูงขึ้น</p>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="flex justify-between text-xs font-medium">
+                <span>ระดับ Drawdown ที่ความลึก 25 ม.</span>
+                <span id="dd-val" class="font-mono font-bold text-engblue">-12 ม.</span>
+              </div>
+              <input id="dd-slider" type="range" min="0" max="20" step="1" value="12" class="w-full" />
+            </div>
+            <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-900">
+              <strong>⚠️ ข้อควรระวังในการออกแบบ:</strong> หากในอนาคตแรงดันน้ำใต้ดินฟื้นตัวกลับสู่สภาวะ Hydrostatic ค่า $\sigma'_v$ จะลดลง ทำให้กำลังรับน้ำหนักของเสาเข็มในชั้นทรายลดลงด้วย!
+            </div>
+          </div>
+          <div class="lg:col-span-7 h-[240px] rounded-xl border border-slate-200 bg-white overflow-hidden">
+            <canvas id="dd-canvas" class="w-full h-full block"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 5: ศูนย์รวมสมการและตัวอย่างการคำนวณแบบ Interactive             -->
+    <!-- ===================================================================== -->
+    <section id="mod-5" class="scroll-mt-20 space-y-6">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider text-engblue font-bold">Module 05 • สมการและตัวอย่างการคำนวณสด</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy mt-1">ศูนย์รวมสมการและตัวอย่างการคำนวณ (บทที่ 4.2)</h2>
+      </div>
+
+      <!-- Example 1: Driven vs Bored Skin Friction -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded bg-engblue text-white text-xs font-mono font-bold">ตัวอย่างที่ 1</span>
+            <h3 class="font-display font-bold text-navy text-base mt-1">เปรียบเทียบหน่วยแรงเสียดทานผิวในชั้นทราย ($f_s = K\sigma'_v\tan\delta$) ตามตารางที่ 4-2</h3>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <label>ความลึก $z$ (ม.): <input id="m5-z1" type="number" value="20" min="5" max="40" class="w-14 px-2 py-1 rounded border border-slate-300 font-mono font-bold text-center"/></label>
+            <label>มุมเสียดทาน $\delta$ (°): <input id="m5-del" type="number" value="25" min="15" max="35" class="w-14 px-2 py-1 rounded border border-slate-300 font-mono font-bold text-center"/></label>
+          </div>
+        </div>
+        <div id="m5-ex1-out" class="p-5 text-sm space-y-2"></div>
+      </div>
+
+      <!-- Example 2: Bangkok Piezometric Drawdown -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded bg-soilamber text-white text-xs font-mono font-bold">ตัวอย่างที่ 2</span>
+            <h3 class="font-display font-bold text-navy text-base mt-1">คำนวณ $\sigma'_v = \sigma_v - u$ กรณี Piezometric Drawdown เทียบกับ Hydrostatic</h3>
+          </div>
+          <div class="flex items-center gap-3 text-xs">
+            <label>Drawdown (ม.): <input id="m5-dd" type="number" value="12" min="0" max="20" class="w-14 px-2 py-1 rounded border border-slate-300 font-mono font-bold text-center"/></label>
+          </div>
+        </div>
+        <div id="m5-ex2-out" class="p-5 text-sm space-y-2"></div>
+      </div>
+
+      <!-- Example 3: Site Decision Advisor -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div>
+          <span class="px-2.5 py-0.5 rounded bg-emerald-700 text-white text-xs font-mono font-bold">ตัวอย่างที่ 3 • Interactive Advisor</span>
+          <h3 class="font-display font-bold text-navy text-base mt-1">โปรแกรมช่วยตัดสินใจเลือกชนิดเสาเข็มและเครื่องจักรหน้างานจริง</h3>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-3 text-xs">
+          <div>
+            <label class="font-display font-semibold text-slate-700 block mb-1">สภาพพื้นที่และอาคารข้างเคียง</label>
+            <select id="adv-site" class="w-full p-2.5 rounded-xl border border-slate-300 bg-slate-50 font-sans">
+              <option value="open">พื้นที่โล่ง ห่างไกลอาคารเดิม</option>
+              <option value="urban">เขตเมือง ติดอาคารเดิม (ห้ามสั่นสะเทือน)</option>
+              <option value="narrow">ซอยแคบ พื้นที่จำกัด จำนวนต้นน้อย</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-display font-semibold text-slate-700 block mb-1">ระดับน้ำใต้ดินและชั้นทราย</label>
+            <select id="adv-water" class="w-full p-2.5 rounded-xl border border-slate-300 bg-slate-50 font-sans">
+              <option value="high">น้ำใต้ดินสูง และเจาะผ่านชั้นทราย</option>
+              <option value="low">น้ำใต้ดินต่ำ / ชั้นดินเหนียวล้วน</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-display font-semibold text-slate-700 block mb-1">ขนาดน้ำหนักบรรทุก</label>
+            <select id="adv-load" class="w-full p-2.5 rounded-xl border border-slate-300 bg-slate-50 font-sans">
+              <option value="heavy">สูงมาก (อาคารสูง / สะพาน)</option>
+              <option value="med">ปานกลาง (อาคาร 2–5 ชั้น / โรงงาน)</option>
+              <option value="light">เบา (บ้านพักอาศัย / ต่อเติม)</option>
+            </select>
+          </div>
+        </div>
+        <div id="adv-result" class="p-4 rounded-xl bg-blue-50 border border-blue-200 text-sm text-navy"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- MODULE 6: แบบทดสอบสถานการณ์หน้างานจริง (5 ข้อ)                        -->
+    <!-- ===================================================================== -->
+    <section id="mod-6" class="scroll-mt-20 pb-12 space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-engblue font-bold">Module 06 • แบบทดสอบท้ายบทที่ 4.2</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy mt-1">แบบทดสอบสถานการณ์หน้างานจริง (5 ข้อ)</h2>
+        </div>
+        <div class="px-4 py-2 rounded-xl bg-navy text-white font-display text-sm font-semibold">
+          คะแนน: <span id="q-score" class="text-amber-400 font-mono">0</span> / 5
+        </div>
+      </div>
+      <div id="quiz-list" class="grid md:grid-cols-2 gap-4"></div>
+    </section>
+  </main>
+
+  <footer class="bg-navy text-slate-400 py-8 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div>สื่อการเรียนรู้แบบอินเทอร์แอคทีฟ วิชาวิศวกรรมฐานราก • บทที่ 4.2 เสาเข็มที่นิยมใช้ในประเทศไทย</div>
+      <div>อ้างอิง: ตำราวิศวกรรมฐานราก (ผศ.ดร.พรพจน์ ตันเส็ง) หน้า 108–121</div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT                                                            -->
+  <!-- ===================================================================== -->
+  <script>
+    function renderMathIn(el) {
+      if (typeof renderMathInElement === 'function' && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    // Navigation & Projector Mode
+    document.getElementById('btn-projector').addEventListener('click', (e) => {
+      document.body.classList.toggle('projector-mode');
+      e.currentTarget.classList.toggle('bg-navy');
+      e.currentTarget.classList.toggle('text-white');
+    });
+    const mNav = document.getElementById('mobile-nav');
+    document.getElementById('btn-mobile-menu').addEventListener('click', () => mNav.classList.toggle('hidden'));
+    mNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => mNav.classList.add('hidden')));
+    window.addEventListener('scroll', () => {
+      const dh = document.documentElement.scrollHeight - window.innerHeight;
+      document.getElementById('scroll-progress').style.width = (dh > 0 ? (window.scrollY / dh) * 100 : 0) + '%';
+    });
+
+    // -----------------------------------------------------------------------
+    // MODULE 1A: 5 HAMMER SYSTEMS (FIG 4-12)
+    // -----------------------------------------------------------------------
+    const hCanvas = document.getElementById('hammer-canvas');
+    const hCtx = hCanvas.getContext('2d');
+    let hMode = 'drop';
+    let hPhase = 0;
+
+    const hammerMeta = {
+      drop: {
+        badge: '(a) Drop Hammer — ปั้นจั่นโครงเหล็ก (4.2.1.1)',
+        info: '<strong class="text-navy font-display block mb-1">4.2.1.1 ปั้นจั่นโครงเหล็ก (Drop Hammer) — รูปที่ 4-13a</strong> แท่นตอกโครงเหล็กสูง <strong>8–30 ม.</strong> ยกลูกตุ้มเหล็กด้วยรอกสูง <strong>0.3–1.2 ม.</strong> แล้วปล่อยตกอิสระ นิยมใช้มากในไทยเพราะราคาถูก'
+      },
+      single: {
+        badge: '(b) Single-acting Hammer — ยกด้วยลม/ไอน้ำ ปล่อยตกอิสระ',
+        info: '<strong class="text-navy font-display block mb-1">(b) Single-acting Hammer</strong> ใช้แรงดันลมหรือไอน้ำยกลูกตุ้มขึ้นด้านบนแล้วปล่อยให้ตกลงมากระแทกด้วยน้ำหนักตัวเอง ให้จังหวะการตอกสม่ำเสมอกว่ารอกสลิง'
+      },
+      double: {
+        badge: '(c) Double-acting Hammer — ยกและอัดแรงกระแทกลงทั้งไป-กลับ',
+        info: '<strong class="text-navy font-display block mb-1">(c) Double-acting Hammer</strong> ใช้แรงดันอากาศ/ไอน้ำทั้งจังหวะยกขึ้นและช่วยดันกระแทกลง ทำให้ความถี่ในการตอกสูงขึ้นและตอกได้เร็วขึ้น'
+      },
+      diesel: {
+        badge: '(d) Diesel Hammer — จุดระเบิดน้ำมันดีเซลในกระบอกสูบ',
+        info: '<strong class="text-navy font-display block mb-1">(d) Diesel Hammer (4.2.1.3)</strong> เมื่อลูกสูบตกลงมาจะอัดอากาศและจุดระเบิดน้ำมันดีเซล แรงระเบิดจะดันเสาเข็มลงพร้อมดีดลูกสูบกลับขึ้นไป ไม่ค่อยนิยมในไทยเพราะมีควันและเสียงดัง'
+      },
+      vibro: {
+        badge: '(e) Vibratory Hammer — Oscillator สั่นความถี่สูง + Clamp',
+        info: '<strong class="text-navy font-display block mb-1">(e) Vibratory Hammer</strong> ใช้ตุ้มเยื้องศูนย์หมุนสวนทางกัน (Oscillator) สร้างแรงสั่นสะเทือนความถี่สูงผ่านตัวหนีบ (Clamp) นิยมใช้ตอกและถอนปลอกเหล็ก Casing หรือ Sheet Pile'
+      }
+    };
+
+    function resizeCanvas(c, ctx) {
+      const r = c.parentElement.getBoundingClientRect();
+      if (!r.width) return;
+      const dpr = window.devicePixelRatio || 1;
+      c.width = r.width * dpr;
+      c.height = r.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function updateDropEnergy() {
+      const H = parseFloat(document.getElementById('drop-h-slider').value);
+      const W = parseFloat(document.getElementById('drop-w-slider').value);
+      document.getElementById('drop-h-val').textContent = H.toFixed(2) + ' ม.';
+      document.getElementById('drop-w-val').textContent = W.toFixed(1) + ' ตัน';
+      document.getElementById('drop-e-val').textContent = (W * H).toFixed(2) + ' t·m';
+    }
+    document.getElementById('drop-h-slider').addEventListener('input', updateDropEnergy);
+    document.getElementById('drop-w-slider').addEventListener('input', updateDropEnergy);
+
+    document.querySelectorAll('.hammer-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        hMode = btn.dataset.hammer;
+        document.querySelectorAll('.hammer-btn').forEach(b => {
+          b.className = b.dataset.hammer === hMode
+            ? 'hammer-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-display font-semibold bg-engblue text-white'
+            : 'hammer-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-display font-semibold bg-white border border-slate-300 text-slate-700';
+        });
+        document.getElementById('hammer-badge').textContent = hammerMeta[hMode].badge;
+        document.getElementById('hammer-info').innerHTML = hammerMeta[hMode].info;
+      });
+    });
+
+    function drawHammerLab() {
+      const w = hCanvas.parentElement.clientWidth;
+      const h = hCanvas.parentElement.clientHeight;
+      if (!w || !h) return;
+      hCtx.clearRect(0, 0, w, h);
+
+      const groundY = h * 0.65;
+      const cx = w * 0.5;
+      const H = parseFloat(document.getElementById('drop-h-slider').value);
+
+      // Ground
+      hCtx.fillStyle = '#CBD5E1';
+      hCtx.fillRect(0, groundY, w, h - groundY);
+      hCtx.strokeStyle = '#475569';
+      hCtx.lineWidth = 2;
+      hCtx.beginPath(); hCtx.moveTo(0, groundY); hCtx.lineTo(w, groundY); hCtx.stroke();
+
+      // Pile
+      const pileTop = groundY - 45;
+      hCtx.fillStyle = '#64748B';
+      hCtx.fillRect(cx - 18, pileTop, 36, 145);
+      hCtx.strokeStyle = '#1E293B';
+      hCtx.strokeRect(cx - 18, pileTop, 36, 145);
+
+      // Helmet & Cushion
+      hCtx.fillStyle = '#B45309';
+      hCtx.fillRect(cx - 22, pileTop - 12, 44, 12);
+
+      // Frame / Leads
+      hCtx.strokeStyle = '#334155';
+      hCtx.lineWidth = 3;
+      hCtx.strokeRect(cx - 34, 24, 68, groundY - 24);
+
+      hPhase += hMode === 'vibro' ? 0.6 : (hMode === 'double' ? 0.14 : 0.08);
+      const liftAmp = 28 + H * 48;
+
+      if (hMode === 'vibro') {
+        const vib = Math.sin(hPhase) * 4;
+        hCtx.fillStyle = '#1D4ED8';
+        hCtx.fillRect(cx - 28, pileTop - 58 + vib, 56, 44);
+        // Spinning eccentric weights
+        hCtx.fillStyle = '#FACC15';
+        hCtx.beginPath(); hCtx.arc(cx - 12 + Math.cos(hPhase)*5, pileTop - 36 + Math.sin(hPhase)*5, 6, 0, Math.PI*2); hCtx.fill();
+        hCtx.beginPath(); hCtx.arc(cx + 12 - Math.cos(hPhase)*5, pileTop - 36 + Math.sin(hPhase)*5, 6, 0, Math.PI*2); hCtx.fill();
+      } else {
+        const cycle = (hPhase % (Math.PI * 2)) / (Math.PI * 2);
+        const yOff = cycle < 0.7 ? (cycle / 0.7) * liftAmp : (1 - (cycle - 0.7) / 0.3) * liftAmp;
+        const ramY = pileTop - 52 - yOff;
+
+        // Diesel explosion flash at bottom
+        if (hMode === 'diesel' && cycle > 0.92) {
+          hCtx.fillStyle = '#EF4444';
+          hCtx.beginPath(); hCtx.arc(cx, pileTop - 14, 24, 0, Math.PI * 2); hCtx.fill();
+          hCtx.fillStyle = '#FDE047';
+          hCtx.beginPath(); hCtx.arc(cx, pileTop - 14, 13, 0, Math.PI * 2); hCtx.fill();
+        }
+
+        // Ram / Hammer block
+        hCtx.fillStyle = hMode === 'diesel' ? '#DC2626' : '#0F172A';
+        hCtx.fillRect(cx - 24, ramY, 48, 38);
+        hCtx.fillStyle = '#FFFFFF';
+        hCtx.font = 'bold 10px Prompt';
+        hCtx.textAlign = 'center';
+        hCtx.fillText('RAM', cx, ramY + 23);
+        hCtx.textAlign = 'left';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // MODULE 1B: HELMET & CUSHION IMPACT LAB (FIG 4-14)
+    // -----------------------------------------------------------------------
+    const cCanvas = document.getElementById('cushion-canvas');
+    const cCtx = cCanvas.getContext('2d');
+    const sCanvas = document.getElementById('stress-canvas');
+    const sCtx = sCanvas.getContext('2d');
+    let strikeT = 1; // 0..1
+
+    document.getElementById('btn-strike').addEventListener('click', () => {
+      strikeT = 0;
+    });
+
+    function drawCushionLab() {
+      const w = cCanvas.parentElement.clientWidth;
+      const h = cCanvas.parentElement.clientHeight;
+      if (!w || !h) return;
+      cCtx.clearRect(0, 0, w, h);
+
+      const hasH = document.getElementById('chk-helmet').checked;
+      const hasC = document.getElementById('chk-cushion').checked;
+      const cx = w / 2;
+      const pileY = h * 0.56;
+
+      if (strikeT < 1) strikeT = Math.min(1, strikeT + 0.025);
+      const impact = strikeT < 0.35 ? strikeT / 0.35 : 1 - (strikeT - 0.35) / 0.65;
+      const ramY = 20 + impact * (pileY - 68);
+
+      // Pile head
+      cCtx.fillStyle = '#94A3B8';
+      cCtx.fillRect(cx - 40, pileY, 80, h - pileY);
+      cCtx.strokeStyle = '#334155';
+      cCtx.strokeRect(cx - 40, pileY, 80, h - pileY);
+
+      // Cushion (wood + sack)
+      if (hasC) {
+        cCtx.fillStyle = '#D97706';
+        cCtx.fillRect(cx - 42, pileY - 14, 84, 14);
+      }
+      // Helmet (steel cap)
+      if (hasH) {
+        cCtx.fillStyle = '#334155';
+        cCtx.fillRect(cx - 46, pileY - (hasC ? 28 : 14), 92, 14);
+      }
+
+      // Hammer ram
+      cCtx.fillStyle = '#0F172A';
+      cCtx.fillRect(cx - 35, ramY, 70, 34);
+      cCtx.fillStyle = '#FFF';
+      cCtx.font = 'bold 11px Prompt';
+      cCtx.textAlign = 'center';
+      cCtx.fillText('ตุ้มตอก', cx, ramY + 21);
+
+      // Spalling cracks if missing helmet or cushion
+      const damaged = (!hasH || !hasC) && strikeT > 0.32;
+      if (damaged) {
+        cCtx.strokeStyle = '#DC2626';
+        cCtx.lineWidth = 2.5;
+        cCtx.beginPath();
+        cCtx.moveTo(cx - 25, pileY); cCtx.lineTo(cx - 12, pileY + 28); cCtx.lineTo(cx - 30, pileY + 45);
+        cCtx.moveTo(cx + 20, pileY); cCtx.lineTo(cx + 8, pileY + 32); cCtx.lineTo(cx + 28, pileY + 50);
+        cCtx.stroke();
+      }
+      cCtx.textAlign = 'left';
+
+      // Stress vs Time Graph
+      const sw = sCanvas.parentElement.clientWidth;
+      const sh = sCanvas.parentElement.clientHeight;
+      if (!sw || !sh) return;
+      sCtx.clearRect(0, 0, sw, sh);
+
+      // Limit line
+      const limitY = sh * 0.35;
+      sCtx.strokeStyle = '#DC2626';
+      sCtx.setLineDash([5, 4]);
+      sCtx.beginPath(); sCtx.moveTo(35, limitY); sCtx.lineTo(sw - 15, limitY); sCtx.stroke();
+      sCtx.setLineDash([]);
+      sCtx.fillStyle = '#DC2626';
+      sCtx.font = 'bold 10px Prompt';
+      sCtx.fillText('ขีดจำกัดคอนกรีต (0.6 f\'c)', sw - 130, limitY - 5);
+
+      // Stress pulse
+      const peak = (hasH && hasC) ? 0.45 : (hasH || hasC ? 0.78 : 0.96);
+      const width = (hasH && hasC) ? 0.22 : 0.08;
+      sCtx.strokeStyle = (hasH && hasC) ? '#059669' : '#DC2626';
+      sCtx.lineWidth = 2.5;
+      sCtx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const u = i / 100;
+        const val = peak * Math.exp(-Math.pow((u - 0.35) / width, 2));
+        const px = 35 + u * (sw - 50);
+        const py = sh - 20 - val * (sh - 35);
+        if (i === 0) sCtx.moveTo(px, py); else sCtx.lineTo(px, py);
+      }
+      sCtx.stroke();
+
+      const st = document.getElementById('cushion-status');
+      if (hasH && hasC) {
+        st.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-900 font-medium';
+        st.textContent = '✅ ใส่หมวกครอบและหมอนรองครบ: ไม้หน้าสามและกระสอบช่วยดูดซับแรงกระแทก คลื่นแรงกว้างและต่ำกว่าขีดจำกัดคอนกรีต';
+      } else {
+        st.className = 'p-3 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-900 font-medium';
+        st.textContent = '⚠️ อันตราย! ขาดหมวกครอบหรือหมอนรอง ทำให้คลื่นแรงกระแทกพุ่งแหลมเกิน 0.6 f\'c เกิดการแตกร้าวที่หัวเสาเข็ม (Spalling)';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // MODULE 2: DRY PROCESS 6 STEPS (FIG 4-17)
+    // -----------------------------------------------------------------------
+    const dryCanvas = document.getElementById('dry-canvas');
+    const dryCtx = dryCanvas.getContext('2d');
+    let dryStep = 1;
+    let dryAuto = false;
+    let dryTimer = null;
+
+    const dryStepTexts = [
+      '1. ตอกปลอกเหล็ก (Casing) และเจาะหลุมด้วยกระบอกเก็บดินแบบสามขา',
+      '2. ติดตั้งโครงเหล็กเสริมและเตรียมกรวยเทคอนกรีต',
+      '3. เทคอนกรีตผ่านท่อเทลงสู่ก้นหลุมอย่างต่อเนื่อง',
+      '4. หยุดเทคอนกรีตเมื่อระดับคอนกรีตถึงระดับตัดหัวเข็มที่ต้องการ',
+      '5. ค่อยๆ ถอนปลอกเหล็กชั่วคราวออกขณะคอนกรีตยังเหลว',
+      '6. เสร็จสิ้นการก่อสร้างเสาเข็มเจาะระบบแห้ง'
+    ];
+
+    function renderDryUI() {
+      document.getElementById('dry-step-label').textContent = `ขั้นตอน ${dryStep} / 6`;
+      const list = document.getElementById('dry-steps-list');
+      list.innerHTML = dryStepTexts.map((txt, i) => `
+        <div class="p-2.5 rounded-xl text-xs border ${i + 1 === dryStep ? 'bg-blue-50 border-engblue text-navy font-semibold' : 'bg-slate-50 border-slate-200 text-slate-600'}">
+          ${txt}
+        </div>
+      `).join('');
+      drawDryCanvas();
+    }
+
+    function drawDryCanvas() {
+      const w = dryCanvas.parentElement.clientWidth;
+      const h = dryCanvas.parentElement.clientHeight;
+      if (!w || !h) return;
+      dryCtx.clearRect(0, 0, w, h);
+
+      const gy = h * 0.28;
+      const cx = w / 2;
+      const hazard = document.getElementById('dry-hazard-toggle').checked;
+
+      // Soil
+      dryCtx.fillStyle = '#CBD5E1'; dryCtx.fillRect(0, gy, w, h * 0.42);
+      dryCtx.fillStyle = '#FDE68A'; dryCtx.fillRect(0, gy + h * 0.42, w, h * 0.30);
+
+      // Tripod (steps 1-5)
+      if (dryStep < 6) {
+        dryCtx.strokeStyle = '#334155'; dryCtx.lineWidth = 3;
+        dryCtx.beginPath();
+        dryCtx.moveTo(cx, 18); dryCtx.lineTo(cx - 55, gy);
+        dryCtx.moveTo(cx, 18); dryCtx.lineTo(cx + 55, gy);
+        dryCtx.moveTo(cx, 18); dryCtx.lineTo(cx, gy);
+        dryCtx.stroke();
+      }
+
+      // Borehole
+      const bw = 42, bh = h * 0.56;
+      dryCtx.fillStyle = dryStep >= 3 ? '#64748B' : '#1E293B';
+      dryCtx.fillRect(cx - bw / 2, gy, bw, bh);
+
+      // Hazard: Groundwater collapse
+      if (hazard) {
+        dryCtx.fillStyle = 'rgba(2, 132, 199, 0.45)';
+        dryCtx.fillRect(0, gy + h * 0.35, w, h);
+        dryCtx.fillStyle = '#D97706';
+        dryCtx.beginPath();
+        dryCtx.arc(cx, gy + bh - 12, 26, 0, Math.PI * 2);
+        dryCtx.fill();
+        dryCtx.fillStyle = '#DC2626';
+        dryCtx.font = 'bold 11px Prompt';
+        dryCtx.fillText('⚠️ ผนังพัง & ดินหลวมที่ปลายเข็ม!', cx + 32, gy + bh - 10);
+      }
+
+      // Rebar cage (steps 2-6)
+      if (dryStep >= 2) {
+        dryCtx.strokeStyle = '#0F172A'; dryCtx.lineWidth = 2;
+        dryCtx.strokeRect(cx - 12, gy + 6, 24, bh - 12);
+      }
+
+      // Casing (steps 1-4, pulled in 5)
+      if (dryStep <= 5) {
+        const pull = dryStep === 5 ? 40 : 0;
+        dryCtx.fillStyle = '#475569';
+        dryCtx.fillRect(cx - bw / 2 - 4, gy - 10 - pull, 4, bh * 0.55);
+        dryCtx.fillRect(cx + bw / 2, gy - 10 - pull, 4, bh * 0.55);
+      }
+    }
+
+    document.getElementById('dry-prev').addEventListener('click', () => { dryStep = dryStep > 1 ? dryStep - 1 : 6; renderDryUI(); });
+    document.getElementById('dry-next').addEventListener('click', () => { dryStep = dryStep < 6 ? dryStep + 1 : 1; renderDryUI(); });
+    document.getElementById('dry-auto').addEventListener('click', (e) => {
+      dryAuto = !dryAuto;
+      e.target.textContent = dryAuto ? '⏸ หยุดเล่น' : '▶ เล่นอัตโนมัติ';
+      if (dryAuto) dryTimer = setInterval(() => { dryStep = dryStep < 6 ? dryStep + 1 : 1; renderDryUI(); }, 1800);
+      else clearInterval(dryTimer);
+    });
+    document.getElementById('dry-hazard-toggle').addEventListener('change', (e) => {
+      document.getElementById('dry-hazard-box').classList.toggle('hidden', !e.target.checked);
+      drawDryCanvas();
+    });
+
+    // -----------------------------------------------------------------------
+    // MODULE 3: DRILLING TOOLS (FIG 4-20), WET PROCESS (4-21), MICROSCOPE (4-22)
+    // -----------------------------------------------------------------------
+    const toolsData = {
+      soil: {
+        title: '(a) หัวเจาะดินแบบสว่าน (Soil Auger)',
+        desc: 'ใบสว่านเกลียวเหล็กสำหรับเจาะชั้นดินเหนียวอ่อนถึงดินเหนียวแข็งในสภาพแห้ง ตัดและลำเลียงดินขึ้นมาได้รวดเร็ว',
+        soil: 'เหมาะกับ: ดินเหนียวอ่อน / ดินเหนียวแข็ง',
+        svg: `<g class="spin-tool" style="transform-origin:80px 80px;">
+                <rect x="74" y="15" width="12" height="125" fill="#334155"/>
+                <path d="M40,40 L120,55 L40,75 L120,90 L40,110 L120,125" fill="none" stroke="#1D4ED8" stroke-width="10" stroke-linecap="round"/>
+              </g>`
+      },
+      rock: {
+        title: '(b) หัวเจาะหินแบบสว่าน (Rock Auger)',
+        desc: 'สว่านเกลียวหนาพิเศษติดตั้งฟันคาร์ไบด์ (Tungsten Carbide Teeth) ทนแรงเสียดสีสูงสำหรับเจาะชั้นดินแข็งมาก กรวด หรือหินผุ',
+        soil: 'เหมาะกับ: ดินดาน / กรวดแน่น / หินผุ',
+        svg: `<g class="spin-tool" style="transform-origin:80px 80px;">
+                <rect x="72" y="15" width="16" height="125" fill="#0F172A"/>
+                <path d="M35,45 L125,65 L35,90 L125,110" fill="none" stroke="#B45309" stroke-width="12"/>
+                <circle cx="45" cy="118" r="5" fill="#DC2626"/><circle cx="115" cy="118" r="5" fill="#DC2626"/>
+              </g>`
+      },
+      bucket: {
+        title: '(c) หัวเจาะดินแบบถัง (Drilling Bucket)',
+        desc: 'ถังเหล็กทรงกระบอกมีฝาเปิด-ปิดด้านล่างสำหรับตักดินทรายหรือดินเหนียวใต้สารละลายเบนโทไนท์ ป้องกันดินหลุดร่วงขณะยกขึ้น',
+        soil: 'เหมาะกับ: ชั้นทรายใต้สารละลายเบนโทไนท์ / โพลีเมอร์',
+        svg: `<rect x="42" y="35" width="76" height="90" rx="6" fill="#475569" stroke="#0F172A" stroke-width="3"/>
+              <rect x="74" y="10" width="12" height="25" fill="#1E293B"/>
+              <line x1="42" y1="115" x2="118" y2="115" stroke="#FACC15" stroke-width="6"/>`
+      },
+      core: {
+        title: '(d) หัวเจาะหินแบบ Core Barrel',
+        desc: 'กระบอกเหล็กกลวงติดฟันเพชร/คาร์ไบด์รอบขอบล่าง ใช้คว้านตัดชั้นหินแข็งเป็นแท่งทรงกระบอกแล้วยกขึ้นมา',
+        soil: 'เหมาะกับ: ชั้นหินแข็ง (Bedrock) / สิ่งกีดขวางคอนกรีต',
+        svg: `<rect x="46" y="30" width="68" height="95" fill="none" stroke="#334155" stroke-width="8"/>
+              <rect x="74" y="10" width="12" height="20" fill="#0F172A"/>
+              <rect x="42" y="122" width="14" height="10" fill="#DC2626"/>
+              <rect x="73" y="122" width="14" height="10" fill="#DC2626"/>
+              <rect x="104" y="122" width="14" height="10" fill="#DC2626"/>`
+      }
+    };
+
+    function selectTool(k) {
+      const t = toolsData[k];
+      document.querySelectorAll('.tool-btn').forEach(b => {
+        b.className = b.dataset.tool === k
+          ? 'tool-btn px-2.5 py-1 rounded-lg text-xs font-display font-semibold bg-engblue text-white'
+          : 'tool-btn px-2.5 py-1 rounded-lg text-xs font-display font-semibold bg-slate-100 text-slate-700';
+      });
+      document.getElementById('tool-title').textContent = t.title;
+      document.getElementById('tool-desc').textContent = t.desc;
+      document.getElementById('tool-soil').textContent = t.soil;
+      document.getElementById('tool-svg').innerHTML = t.svg;
+    }
+    document.querySelectorAll('.tool-btn').forEach(b => b.addEventListener('click', () => selectTool(b.dataset.tool)));
+
+    // Wet Process 5 Steps (Fig 4-21)
+    const wetCanvas = document.getElementById('wet-canvas');
+    const wetCtx = wetCanvas.getContext('2d');
+    let wetStep = 1;
+    const wetDescs = [
+      '',
+      '<strong class="text-navy font-display block mb-1">ขั้นที่ 1: ตอกปลอกเหล็กชั่วคราว (Temporary Casing)</strong> ใช้ Vibro Hammer สั่นกดปลอกเหล็กผ่านชั้นดินเหนียวอ่อนด้านบน',
+      '<strong class="text-navy font-display block mb-1">ขั้นที่ 2: เจาะดินและเติมเบนโทไนท์</strong> เจาะดินเหนียวด้วย Auger แล้วเติมสารละลายเบนโทไนท์และใช้ Drilling Bucket เจาะทะลุชั้นทราย',
+      '<strong class="text-navy font-display block mb-1">ขั้นที่ 3: หย่อนโครงเหล็กเสริม (Rebar Cage)</strong> ยกโครงเหล็กเสริมหย่อนลงในหลุมเจาะที่เต็มไปด้วยสารละลายเบนโทไนท์',
+      '<strong class="text-navy font-display block mb-1">ขั้นที่ 4: เทคอนกรีตใต้น้ำผ่านท่อ Tremie Pipe</strong> เทคอนกรีตจากก้นหลุมดันสารละลายเบนโทไนท์ที่มีความหนาแน่นน้อยกว่าให้ลอยขึ้นด้านบน',
+      '<strong class="text-navy font-display block mb-1">ขั้นที่ 5: ถอนปลอกเหล็ก (Casing Extraction)</strong> เมื่อคอนกรีตถึงระดับตัดหัวเข็ม จึงถอนปลอกเหล็กชั่วคราวออก'
+    ];
+
+    function drawWetCanvas() {
+      const w = wetCanvas.parentElement.clientWidth;
+      const h = wetCanvas.parentElement.clientHeight;
+      if (!w || !h) return;
+      wetCtx.clearRect(0, 0, w, h);
+
+      const gy = h * 0.25, cx = w / 2, bw = 48, bh = h * 0.62;
+      wetCtx.fillStyle = '#CBD5E1'; wetCtx.fillRect(0, gy, w, h * 0.35);
+      wetCtx.fillStyle = '#FDE68A'; wetCtx.fillRect(0, gy + h * 0.35, w, h * 0.45);
+
+      if (wetStep >= 2) {
+        wetCtx.fillStyle = '#FEF08A'; // Bentonite
+        wetCtx.fillRect(cx - bw / 2, gy, bw, bh);
+      }
+      if (wetStep >= 4) {
+        const ch = wetStep === 4 ? bh * 0.72 : bh;
+        wetCtx.fillStyle = '#64748B'; // Concrete
+        wetCtx.fillRect(cx - bw / 2, gy + bh - ch, bw, ch);
+      }
+      if (wetStep >= 3) {
+        wetCtx.strokeStyle = '#0F172A'; wetCtx.lineWidth = 2;
+        wetCtx.strokeRect(cx - 14, gy + 8, 28, bh - 14);
+      }
+      if (wetStep === 4) {
+        wetCtx.fillStyle = '#1D4ED8'; // Tremie pipe
+        wetCtx.fillRect(cx - 4, 15, 8, bh * 0.65);
+      }
+      // Casing
+      const pull = wetStep === 5 ? 55 : 0;
+      wetCtx.fillStyle = '#334155';
+      wetCtx.fillRect(cx - bw / 2 - 5, gy - 12 - pull, 5, bh * 0.5);
+      wetCtx.fillRect(cx + bw / 2, gy - 12 - pull, 5, bh * 0.5);
+    }
+
+    document.querySelectorAll('.wstep-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        wetStep = Number(b.dataset.wstep);
+        document.querySelectorAll('.wstep-btn').forEach(x => {
+          x.className = Number(x.dataset.wstep) === wetStep
+            ? 'wstep-btn px-3 py-1.5 rounded-lg text-xs font-display font-semibold bg-engblue text-white'
+            : 'wstep-btn px-3 py-1.5 rounded-lg text-xs font-display font-semibold bg-white border border-slate-300 text-slate-700';
+        });
+        document.getElementById('wet-step-desc').innerHTML = wetDescs[wetStep];
+        drawWetCanvas();
+      });
+    });
+
+    // Fig 4-22 Microscope
+    document.getElementById('btn-bentonite').addEventListener('click', () => {
+      document.getElementById('btn-bentonite').className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-soilamber text-white';
+      document.getElementById('btn-polymer').className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white border border-slate-300 text-slate-700';
+      document.getElementById('micro-view').className = 'p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-slate-700 leading-relaxed';
+      document.getElementById('micro-view').innerHTML = '<strong>สารละลายเบนโทไนท์ (Bentonite):</strong> เกิดแผ่นฟิล์มโคลนบางๆ (<strong>Filter Cake</strong>) เคลือบผนังหลุมร่วมกับแรงดัน Hydrostatic กันดินพัง แต่ต้องควบคุมความหนาฟิล์มไม่ให้มากเกินไปเพราะจะลดแรงเสียดทานผิว';
+    });
+    document.getElementById('btn-polymer').addEventListener('click', () => {
+      document.getElementById('btn-polymer').className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-engblue text-white';
+      document.getElementById('btn-bentonite').className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white border border-slate-300 text-slate-700';
+      document.getElementById('micro-view').className = 'p-3 rounded-lg bg-blue-50 border border-blue-200 text-xs text-slate-700 leading-relaxed';
+      document.getElementById('micro-view').innerHTML = '<strong>สารละลายโพลีเมอร์ (Polymer):</strong> สายโซ่โพลีเมอร์ช่วยยึดเกาะเม็ดดิน (Cohesion) โดยไม่เกิดแผ่นฟิล์มโคลนหนา น้ำใสสะอาดกว่า กำจัดง่ายกว่า และช่วยให้แรงเสียดทานผิวเสาเข็มสูงกว่าเบนโทไนท์';
+    });
+
+    // -----------------------------------------------------------------------
+    // MODULE 4: 7 FACTORS SUB-TABS
+    // -----------------------------------------------------------------------
+    document.querySelectorAll('.f-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.f;
+        document.querySelectorAll('.f-tab').forEach(b => {
+          b.className = b.dataset.f === f
+            ? 'f-tab px-3 py-2 rounded-xl text-xs font-display font-semibold bg-navy text-white'
+            : 'f-tab px-3 py-2 rounded-xl text-xs font-display font-semibold bg-white border border-slate-300 text-slate-700';
+        });
+        document.querySelectorAll('.f-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('fpanel-' + f).classList.remove('hidden');
+        if (f === '4') setTimeout(() => { resizeCanvas(setupCanvas, setupCtx); drawSetupChart(); }, 30);
+        if (f === '7') setTimeout(() => { resizeCanvas(ddCanvas, ddCtx); drawDDChart(); }, 30);
+      });
+    });
+
+    // 4.2.3.1 K toggle
+    document.getElementById('k-btn-bored').addEventListener('click', () => {
+      document.getElementById('k-btn-bored').className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-emerald-600 text-white';
+      document.getElementById('k-btn-driven').className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700';
+      document.getElementById('k-visual-desc').innerHTML = '<strong>เสาเข็มเจาะ:</strong> ดินรอบผนังหลุมคลายตัวและเคลื่อนเข้าหาหลุมเล็กน้อย ทำให้ค่า $K \\approx 0.1 - 0.4$ (ต่ำกว่า $K_0$)';
+      renderMathIn(document.getElementById('k-visual-desc'));
+    });
+    document.getElementById('k-btn-driven').addEventListener('click', () => {
+      document.getElementById('k-btn-driven').className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-soilamber text-white';
+      document.getElementById('k-btn-bored').className = 'px-3 py-1 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700';
+      document.getElementById('k-visual-desc').innerHTML = '<strong>เสาเข็มตอก:</strong> เสาเข็มผลักอัดเม็ดดินรอบข้างให้แน่นขึ้น ทำให้แรงดันดินด้านข้างเพิ่มสูงมาก ($K \\approx 0.75 - 4.0$)';
+      renderMathIn(document.getElementById('k-visual-desc'));
+    });
+
+    // 4.2.3.2 Roughness slider
+    document.getElementById('rough-slider').addEventListener('input', (e) => {
+      const r = parseFloat(e.target.value);
+      const pct = Math.round((Math.tan(r * 30 * Math.PI / 180) / Math.tan(30 * Math.PI / 180)) * 100);
+      document.getElementById('rough-val').textContent = `${r.toFixed(2)} (${r >= 0.9 ? 'หล่อในที่ขรุขระ' : r <= 0.6 ? 'ผิวเรียบ' : 'ปานกลาง'})`;
+      const bar = document.getElementById('rough-bar');
+      bar.style.width = pct + '%';
+      bar.textContent = pct + '%';
+    });
+
+    // 4.2.3.4 Setup Effect Canvas (Fig 4-25)
+    const setupCanvas = document.getElementById('setup-canvas');
+    const setupCtx = setupCanvas.getContext('2d');
+    function drawSetupChart() {
+      const w = setupCanvas.parentElement.clientWidth, h = setupCanvas.parentElement.clientHeight;
+      if (!w || !h) return;
+      setupCtx.clearRect(0, 0, w, h);
+      const days = parseInt(document.getElementById('age-slider').value, 10);
+      const cap = Math.round(55 + 55 * (Math.log10(days) / Math.log10(365)));
+      document.getElementById('age-val').textContent = `${days} วัน`;
+      document.getElementById('age-cap').textContent = `กำลังรับน้ำหนักสัมพัทธ์: ~${cap}%`;
+
+      // Axes
+      setupCtx.strokeStyle = '#334155'; setupCtx.lineWidth = 1.5;
+      setupCtx.beginPath(); setupCtx.moveTo(40, 20); setupCtx.lineTo(40, h - 30); setupCtx.lineTo(w - 20, h - 30); setupCtx.stroke();
+      // Curve
+      setupCtx.strokeStyle = '#1D4ED8'; setupCtx.lineWidth = 2.5;
+      setupCtx.beginPath();
+      for (let d = 1; d <= 365; d += 5) {
+        const x = 40 + (Math.log10(d) / Math.log10(365)) * (w - 65);
+        const y = h - 30 - ((55 + 55 * (Math.log10(d) / Math.log10(365))) / 120) * (h - 55);
+        if (d === 1) setupCtx.moveTo(x, y); else setupCtx.lineTo(x, y);
+      }
+      setupCtx.stroke();
+      // Current marker
+      const mx = 40 + (Math.log10(days) / Math.log10(365)) * (w - 65);
+      const my = h - 30 - (cap / 120) * (h - 55);
+      setupCtx.fillStyle = '#DC2626';
+      setupCtx.beginPath(); setupCtx.arc(mx, my, 5, 0, Math.PI * 2); setupCtx.fill();
+      setupCtx.fillStyle = '#0F172A'; setupCtx.font = '10px Prompt';
+      setupCtx.fillText('อายุ (Log scale: 1 - 365 วัน)', w / 2 - 55, h - 10);
+    }
+    document.getElementById('age-slider').addEventListener('input', drawSetupChart);
+
+    // 4.2.3.5 Tip warning
+    document.getElementById('tip-clay-toggle').addEventListener('change', (e) => {
+      document.getElementById('tip-warning').classList.toggle('hidden', !e.target.checked);
+    });
+
+    // 4.2.3.6 Base Grouting
+    document.getElementById('btn-grout').addEventListener('click', () => {
+      document.getElementById('grout-bar').style.width = '95%';
+      document.getElementById('grout-pct').textContent = '160% (เพิ่มขึ้นอย่างชัดเจน!)';
+      document.getElementById('grout-status').className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-900';
+      document.getElementById('grout-status').textContent = '✅ อัดฉีดน้ำปูนสำเร็จ: น้ำปูนช่วยอัดแน่นดินทรายที่ปลายเข็ม ทำให้กำลังรับแรงกดปลายเข็มพุ่งสูงขึ้นและลดการทรุดตัว';
+    });
+
+    // 4.2.3.7 Piezometric Drawdown Canvas (Fig 4-28)
+    const ddCanvas = document.getElementById('dd-canvas');
+    const ddCtx = ddCanvas.getContext('2d');
+    function drawDDChart() {
+      const w = ddCanvas.parentElement.clientWidth, h = ddCanvas.parentElement.clientHeight;
+      if (!w || !h) return;
+      ddCtx.clearRect(0, 0, w, h);
+      const dd = parseFloat(document.getElementById('dd-slider').value);
+      document.getElementById('dd-val').textContent = `-${dd} ม.`;
+
+      const ox = 45, oy = 25, gw = w - 65, gh = h - 45;
+      ddCtx.strokeStyle = '#334155'; ddCtx.lineWidth = 1.5;
+      ddCtx.beginPath(); ddCtx.moveTo(ox, oy); ddCtx.lineTo(ox, oy + gh); ddCtx.moveTo(ox, oy); ddCtx.lineTo(ox + gw, oy); ddCtx.stroke();
+
+      // Hydrostatic u (at z=40m, u=40 t/m2)
+      ddCtx.strokeStyle = '#94A3B8'; ddCtx.setLineDash([4, 3]); ddCtx.lineWidth = 2;
+      ddCtx.beginPath(); ddCtx.moveTo(ox, oy); ddCtx.lineTo(ox + (40 / 70) * gw, oy + gh); ddCtx.stroke();
+      ddCtx.setLineDash([]);
+
+      // Drawdown u
+      const u25 = Math.max(0, 25 - dd);
+      ddCtx.strokeStyle = '#0284C7'; ddCtx.lineWidth = 2.5;
+      ddCtx.beginPath();
+      ddCtx.moveTo(ox, oy);
+      ddCtx.lineTo(ox + (u25 / 70) * gw, oy + (25 / 40) * gh);
+      ddCtx.lineTo(ox + (Math.max(0, 40 - dd * 0.7) / 70) * gw, oy + gh);
+      ddCtx.stroke();
+
+      // Effective stress sigma'_v (total = 1.85*z)
+      const sig25 = 1.85 * 25 - u25;
+      const sig40 = 1.85 * 40 - Math.max(0, 40 - dd * 0.7);
+      ddCtx.strokeStyle = '#B45309'; ddCtx.lineWidth = 2.5;
+      ddCtx.beginPath();
+      ddCtx.moveTo(ox, oy);
+      ddCtx.lineTo(ox + (sig25 / 70) * gw, oy + (25 / 40) * gh);
+      ddCtx.lineTo(ox + (sig40 / 70) * gw, oy + gh);
+      ddCtx.stroke();
+
+      ddCtx.font = 'bold 10px Prompt';
+      ddCtx.fillStyle = '#0284C7'; ddCtx.fillText('u (Drawdown)', ox + 8, oy + gh - 8);
+      ddCtx.fillStyle = '#B45309'; ddCtx.fillText("σ'v (เพิ่มขึ้น)", ox + gw - 75, oy + gh - 8);
+    }
+    document.getElementById('dd-slider').addEventListener('input', drawDDChart);
+
+    // -----------------------------------------------------------------------
+    // MODULE 5: WORKED EXAMPLES & ADVISOR
+    // -----------------------------------------------------------------------
+    function calcM5Ex1() {
+      const z = parseFloat(document.getElementById('m5-z1').value) || 20;
+      const del = parseFloat(document.getElementById('m5-del').value) || 25;
+      const sigV = (1.9 - 1.0) * z;
+      const tanD = Math.tan(del * Math.PI / 180);
+      const fsDriven = 1.5 * sigV * tanD;
+      const fsBored = 0.35 * sigV * tanD;
+      const out = document.getElementById('m5-ex1-out');
+      out.innerHTML = `
+        <div>หน่วยแรงประสิทธิผลที่ความลึก $z = ${z}\\text{ m}$ ($\\gamma_{\\text{sat}} = 1.9\\text{ t/m}^3$): $\\sigma'_v = (1.9 - 1.0)(${z}) = \\mathbf{${sigV.toFixed(1)}\\text{ t/m}^2}$</div>
+        <div>• <strong>เสาเข็มตอก ($K = 1.5$):</strong> $$f_{s,\\text{driven}} = 1.5 \\times ${sigV.toFixed(1)} \\times \\tan(${del}^\\circ) = \\mathbf{${fsDriven.toFixed(2)}\\text{ t/m}^2}$$</div>
+        <div>• <strong>เสาเข็มเจาะ ($K = 0.35$):</strong> $$f_{s,\\text{bored}} = 0.35 \\times ${sigV.toFixed(1)} \\times \\tan(${del}^\\circ) = \\mathbf{${fsBored.toFixed(2)}\\text{ t/m}^2}$$</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function calcM5Ex2() {
+      const dd = parseFloat(document.getElementById('m5-dd').value) || 0;
+      const sigTot = 1.85 * 25;
+      const uHyd = 25.0;
+      const uDD = Math.max(0, 25 - dd);
+      const effHyd = sigTot - uHyd;
+      const effDD = sigTot - uDD;
+      const out = document.getElementById('m5-ex2-out');
+      out.innerHTML = `
+        <div>ที่ความลึก $z = 25\\text{ m}$ ($\\gamma_{\\text{sat}} = 1.85\\text{ t/m}^3$): หน่วยแรงรวม $\\sigma_v = 1.85 \\times 25 = \\mathbf{${sigTot.toFixed(2)}\\text{ t/m}^2}$</div>
+        <div>• <strong>กรณีมี Drawdown (-${dd} ม.):</strong> $u = ${uDD.toFixed(1)}\\text{ t/m}^2 \\implies \\sigma'_v = ${sigTot.toFixed(2)} - ${uDD.toFixed(1)} = \\mathbf{${effDD.toFixed(2)}\\text{ t/m}^2}$</div>
+        <div>• <strong>กรณีน้ำฟื้นตัวกลับเป็น Hydrostatic:</strong> $u = 25.0\\text{ t/m}^2 \\implies \\sigma'_v = ${sigTot.toFixed(2)} - 25.0 = \\mathbf{${effHyd.toFixed(2)}\\text{ t/m}^2}$ (ลดลง ${(((effDD - effHyd)/effDD)*100).toFixed(1)}%)</div>
+      `;
+      renderMathIn(out);
+    }
+
+    function updateAdvisor() {
+      const site = document.getElementById('adv-site').value;
+      const water = document.getElementById('adv-water').value;
+      const load = document.getElementById('adv-load').value;
+      let rec = '';
+      if (site === 'urban' || load === 'heavy') {
+        rec = water === 'high'
+          ? '<strong>แนะนำ: เสาเข็มเจาะระบบเปียก (Wet Process Rotary Drill + Bentonite/Polymer + Tremie Pipe)</strong> — ไม่มีแรงสั่นสะเทือนต่ออาคารข้างเคียง และป้องกันผนังหลุมพังในชั้นทรายที่มีน้ำใต้ดินสูงได้'
+          : '<strong>แนะนำ: เสาเข็มเจาะระบบ Rotary Drill (Dry Process)</strong> — ไม่มีแรงสั่นสะเทือนและทำงานได้รวดเร็วในชั้นดินเหนียวแข็ง';
+      } else if (site === 'narrow' && load === 'light') {
+        rec = water === 'low'
+          ? '<strong>แนะนำ: เสาเข็มเจาะแบบสามขา (Tripod Dry Process)</strong> — ค่าขนย้ายต่ำ เข้าซอยแคบได้สะดวก และประหยัดสำหรับงานจำนวนต้นน้อย'
+          : '<strong>แนะนำ: เสาเข็มเจาะขนาดเล็กพร้อมปลอกเหล็กยาวถึงชั้นดินทึบน้ำ (หรือใช้ระบบเปียก)</strong> — ระวังน้ำใต้ดินไหลเข้าหลุมในชั้นทราย';
+      } else {
+        rec = '<strong>แนะนำ: เสาเข็มตอก คสล. สำเร็จรูป (Drop Hammer หรือ Hydraulic Hammer บนรถเครน)</strong> — พื้นที่โล่งไม่ติดอาคารเดิม ตอกได้รวดเร็ว ประหยัด และได้ค่า $K$ สูงกว่าเสาเข็มเจาะ';
+      }
+      document.getElementById('adv-result').innerHTML = rec;
+      renderMathIn(document.getElementById('adv-result'));
+    }
+
+    ['m5-z1', 'm5-del'].forEach(id => document.getElementById(id).addEventListener('input', calcM5Ex1));
+    document.getElementById('m5-dd').addEventListener('input', calcM5Ex2);
+    ['adv-site', 'adv-water', 'adv-load'].forEach(id => document.getElementById(id).addEventListener('change', updateAdvisor));
+
+    // -----------------------------------------------------------------------
+    // MODULE 6: 5-QUESTION QUIZ
+    // -----------------------------------------------------------------------
+    const qData = [
+      {
+        q: '1. เหตุใดในการตอกเสาเข็มจึงต้องใส่ "หมวกครอบหัวเสาเข็ม (Helmet)" และ "หมอนรองไม้หน้าสาม/กระสอบ (Cushion)"?',
+        opts: ['เพื่อเพิ่มน้ำหนักให้ลูกตุ้มตอกลงเร็วขึ้น', 'เพื่อถ่ายแรงและดูดซับแรงกระแทก ป้องกันหัวเสาเข็มแตกร้าว', 'เพื่อลดเสียงดังให้เป็นศูนย์', 'เพื่อให้เสาเข็มเอียงตามมุมที่ต้องการ'],
+        ans: 1,
+        exp: 'หมวกครอบช่วยกระจายและถ่ายแรง ส่วนไม้หน้าสามและกระสอบช่วยดูดซับแรงกระแทกไม่ให้หน่วยแรงเกินขีดจำกัดคอนกรีต (รูปที่ 4-14)'
+      },
+      {
+        q: '2. ข้อจำกัดสำคัญที่สุดของเสาเข็มเจาะแบบแห้งด้วยเครื่องเจาะสามขา (Tripod) คือข้อใด?',
+        opts: ['ไม่สามารถใช้ในพื้นที่ซอยแคบได้', 'ค่าขนย้ายเครื่องจักรแพงมาก', 'หากเจาะพบน้ำใต้ดินในชั้นทราย ผนังหลุมจะพังและเกิดดินหลวมที่ปลายเข็ม', 'ไม่สามารถใส่เหล็กเสริมลงในหลุมได้'],
+        ans: 2,
+        exp: 'ระบบแห้งไม่มีสารละลายพยุงผนังหลุม เมื่อเจาะเข้าชั้นทรายที่มีน้ำใต้ดินสูง น้ำจะไหลทะลักทำให้ผนังหลุมพังทลาย'
+      },
+      {
+        q: '3. ในการเทคอนกรีตเสาเข็มเจาะระบบเปียกที่มีสารละลายเบนโทไนท์อยู่เต็มหลุม ต้องใช้วิธีใด?',
+        opts: ['เทคอนกรีตจากปากหลุมลงไปตรงๆ', 'สูบเบนโทไนท์ออกให้หมดก่อนแล้วค่อยเท', 'เทคอนกรีตผ่านท่อ Tremie จากก้นหลุมเพื่อดันเบนโทไนท์ลอยขึ้นด้านบน', 'ผสมเบนโทไนท์เข้ากับคอนกรีตแล้วเทพร้อมกัน'],
+        ans: 2,
+        exp: 'ท่อ Tremie จะปล่อยคอนกรีตที่มีความหนาแน่นสูงกว่าที่ก้นหลุม แล้วค่อยๆ ดันสารละลายเบนโทไนท์ลอยขึ้นด้านบน ป้องกันคอนกรีตแยกตัวและดินปน'
+      },
+      {
+        q: '4. ตามตารางที่ 4-2 ค่าสัมประสิทธิ์แรงดันดินด้านข้าง (K) หลังติดตั้งของเสาเข็มตอกเทียบกับเสาเข็มเจาะเป็นอย่างไร?',
+        opts: ['เสาเข็มตอกมีค่า K สูงกว่า (0.75–4.0) เพราะอัดดินรอบข้างให้แน่นขึ้น', 'เสาเข็มเจาะมีค่า K สูงกว่าเพราะขุดดินออก', 'ทั้งสองชนิดมีค่า K เท่ากันคือ 0.5', 'เสาเข็มตอกมีค่า K เท่ากับ 0'],
+        ans: 0,
+        exp: 'เสาเข็มตอกทำให้ดินรอบข้างแน่นขึ้น (K = 0.75–4.0) ส่วนเสาเข็มเจาะทำให้ดินคลายตัว (K = 0.1–0.4)'
+      },
+      {
+        q: '5. ข้อควรระวังในการออกแบบเสาเข็มในชั้นดินกรุงเทพฯ จากปรากฏการณ์ Piezometric Drawdown คือข้อใด?',
+        opts: ['แรงดันน้ำลดลงทำให้ดินเหลวทันที', 'หากอนาคตแรงดันน้ำใต้ดินฟื้นตัวกลับสู่ Hydrostatic ค่าหน่วยแรงประสิทธิผล (σ\'v) จะลดลง', 'ทำให้ไม่ต้องใช้ปลอกเหล็กในการเจาะ', 'ทำให้เสาเข็มเหล็กไม่เกิดสนิม'],
+        ans: 1,
+        exp: 'ปัจจุบัน Drawdown ทำให้ σ\'v สูงขึ้น แต่หากในอนาคตน้ำใต้ดินฟื้นตัว u จะเพิ่มขึ้นและ σ\'v จะลดลง ซึ่งจะลดกำลังรับน้ำหนักของเสาเข็มในชั้นทราย'
+      }
+    ];
+
+    let qDone = new Set(), qScore = 0;
+    function initQuiz() {
+      const box = document.getElementById('quiz-list');
+      box.innerHTML = qData.map((item, idx) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="font-display font-bold text-navy text-sm mb-3">${item.q}</div>
+            <div class="space-y-1.5">
+              ${item.opts.map((o, oi) => `<button data-q="${idx}" data-o="${oi}" class="q-opt w-full text-left px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm hover:bg-blue-50 transition">${o}</button>`).join('')}
+            </div>
+          </div>
+          <div id="q-fb-${idx}" class="hidden p-3 rounded-xl text-xs"></div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.q-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+          if (qDone.has(qi)) return;
+          qDone.add(qi);
+          const item = qData[qi];
+          const fb = document.getElementById(`q-fb-${qi}`);
+          fb.classList.remove('hidden');
+          document.querySelectorAll(`.q-opt[data-q="${qi}"]`).forEach(b => {
+            const bi = Number(b.dataset.o);
+            if (bi === item.ans) b.classList.add('bg-emerald-50', 'border-emerald-500', 'font-semibold');
+            else if (bi === oi) b.classList.add('bg-red-50', 'border-red-400');
+          });
+          if (oi === item.ans) {
+            qScore++;
+            document.getElementById('q-score').textContent = qScore;
+            fb.className = 'p-3 rounded-xl text-xs bg-emerald-50 border border-emerald-200 text-emerald-900';
+            fb.textContent = '✅ ถูกต้อง! ' + item.exp;
+          } else {
+            fb.className = 'p-3 rounded-xl text-xs bg-red-50 border border-red-200 text-red-900';
+            fb.textContent = '❌ ยังไม่ถูกต้อง — ' + item.exp;
+          }
+        });
+      });
+    }
+
+    // Main Animation Loop
+    function mainLoop() {
+      drawHammerLab();
+      drawCushionLab();
+      requestAnimationFrame(mainLoop);
+    }
+
+    window.addEventListener('load', () => {
+      renderMathIn(document.body);
+      resizeCanvas(hCanvas, hCtx);
+      resizeCanvas(cCanvas, cCtx);
+      resizeCanvas(sCanvas, sCtx);
+      resizeCanvas(dryCanvas, dryCtx);
+      resizeCanvas(wetCanvas, wetCtx);
+      updateDropEnergy();
+      renderDryUI();
+      selectTool('soil');
+      drawWetCanvas();
+      calcM5Ex1();
+      calcM5Ex2();
+      updateAdvisor();
+      initQuiz();
+      requestAnimationFrame(mainLoop);
+    });
+
+    window.addEventListener('resize', () => {
+      resizeCanvas(hCanvas, hCtx);
+      resizeCanvas(cCanvas, cCtx);
+      resizeCanvas(sCanvas, sCtx);
+      resizeCanvas(dryCanvas, dryCtx);
+      resizeCanvas(wetCanvas, wetCtx);
+      drawDryCanvas();
+      drawWetCanvas();
+      drawSetupChart();
+      drawDDChart();
+    });
+  </script>
+</body>
+</html>

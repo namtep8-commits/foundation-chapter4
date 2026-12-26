@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บทที่ 4.3 Hydraulic Static Pile Driver | วิศวกรรมฐานราก (Interactive Lab)</title>
+
+  <!-- Google Fonts: Prompt, Sarabun, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: '#0F172A',
+            engblue: '#1D4ED8',
+            indblue: '#2563EB',
+            amberwarn: '#F59E0B',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .blueprint-bg {
+      background-color: #F8FAFC;
+      background-image:
+        linear-gradient(to right, rgba(29, 78, 216, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(29, 78, 216, 0.04) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    /* Projector Mode Scaling */
+    body.projector-mode {
+      font-size: 1.15rem;
+    }
+    body.projector-mode .katex {
+      font-size: 1.22em;
+    }
+    body.projector-mode button,
+    body.projector-mode input[type="range"] {
+      transform-origin: center;
+    }
+
+    input[type="range"] {
+      accent-color: #1D4ED8;
+    }
+
+    /* Hotspot pulse */
+    @keyframes pulseRing {
+      0% { transform: scale(1); opacity: 0.85; }
+      70% { transform: scale(1.65); opacity: 0; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .hotspot-ring {
+      animation: pulseRing 2s infinite;
+    }
+    .hotspot-btn.active-hs {
+      background-color: #F59E0B !important;
+      color: #0F172A !important;
+      border-color: #FFFFFF !important;
+      transform: scale(1.18);
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.45);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="blueprint-bg text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-navy">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR (DEEP SLATE NAVY)                                  -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-50 bg-navy text-white border-b border-slate-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Title -->
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-engblue text-white flex items-center justify-center font-display font-bold text-lg shadow-inner border border-blue-400/40">
+            4.3
+          </div>
+          <div class="leading-tight">
+            <div class="font-display font-bold text-white text-sm sm:text-base">Hydraulic Static Pile Driver</div>
+            <div class="text-xs text-slate-400 hidden sm:block">วิศวกรรมฐานราก • หน้า 122–123 (รูปที่ 4-29 & 4-30)</div>
+          </div>
+        </div>
+
+        <!-- Projector Mode Toggle -->
+        <div class="flex items-center gap-2">
+          <button id="btn-projector" type="button" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-display font-semibold border border-slate-600 bg-slate-800 hover:bg-amberwarn hover:text-navy hover:border-amberwarn transition flex items-center gap-1.5">
+            <span>📽️</span>
+            <span>โหมดโปรเจกเตอร์</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-3 pt-1 no-scrollbar" id="main-tabs">
+        <button data-tab="tab-1" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-engblue text-white shadow-sm transition">
+          1. โครงสร้างเครื่องจักร (รูป 4-29 & 4-30)
+        </button>
+        <button data-tab="tab-2" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white transition">
+          2. ห้องทดลองกดเสาเข็ม 21 ม. (Simulator)
+        </button>
+        <button data-tab="tab-3" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white transition">
+          3. กลไกการเดินเครื่อง (Step-Walking)
+        </button>
+        <button data-tab="tab-4" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white transition">
+          4. แรงสั่นสะเทือน & สมการคำนวณ
+        </button>
+        <button data-tab="tab-5" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white transition">
+          5. แบบทดสอบหน้างานจริง
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- =================================================================== -->
+    <!-- MODULE 1: โครงสร้างเครื่องจักร (รูปที่ 4-29 & 4-30)                 -->
+    <!-- =================================================================== -->
+    <section id="tab-1" class="tab-panel space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-engblue font-bold">Module 01 • อ้างอิงรูปที่ 4-29 และ รูปที่ 4-30 (หน้า 122–123)</span>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-navy mt-1">โครงสร้างเครื่องจักรติดตั้งเสาเข็มระบบกดด้วยไฮโดรลิกส์</h1>
+          <p class="text-slate-600 mt-1 text-sm sm:text-base">คลิกสลับระหว่างแผนภาพวิศวกรรมและแบบจำลองหน้างานจริง 420 ตัน พร้อมคลิกจุดหมายเลข 1–6 เพื่อดูหน้าที่ของแต่ละชิ้นส่วน</p>
+        </div>
+
+        <!-- View Mode Toggle -->
+        <div class="inline-flex p-1 rounded-xl bg-slate-200/80 border border-slate-300 self-start">
+          <button id="btn-view-429" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-display font-semibold bg-white text-navy shadow-sm transition">
+            (A) แผนภาพวิศวกรรม (รูป 4-29)
+          </button>
+          <button id="btn-view-430" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-display font-semibold text-slate-600 hover:text-navy transition">
+            (B) หน้างานจริง 420 ตัน (รูป 4-30)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Interactive SVG Stage with Hotspots -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4 relative">
+          <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+            <!-- VIEW A: Technical Blueprint (Fig 4-29) -->
+            <svg id="svg-fig-429" viewBox="0 0 640 480" class="w-full h-full block">
+              <defs>
+                <pattern id="grid429" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#CBD5E1" stroke-width="0.6"/>
+                </pattern>
+              </defs>
+              <rect width="640" height="480" fill="url(#grid429)"/>
+              <!-- Ground line -->
+              <rect x="0" y="395" width="640" height="85" fill="#E2E8F0"/>
+              <line x1="0" y1="395" x2="640" y2="395" stroke="#334155" stroke-width="2.5"/>
+              <text x="16" y="420" font-size="12" fill="#475569" font-family="Prompt" font-weight="600">ระดับผิวดิน (Ground Level)</text>
+
+              <!-- 6. Base Machine Skids on Ground -->
+              <g id="hl-429-6">
+                <rect x="95" y="368" width="450" height="27" rx="3" fill="#475569" stroke="#0F172A" stroke-width="2"/>
+                <rect x="130" y="348" width="380" height="20" rx="2" fill="#64748B" stroke="#0F172A" stroke-width="1.5"/>
+              </g>
+
+              <!-- 5. Horizontal Walking Cylinders -->
+              <g id="hl-429-5">
+                <rect x="145" y="324" width="110" height="18" rx="4" fill="#2563EB" stroke="#0F172A" stroke-width="1.5"/>
+                <rect x="385" y="324" width="110" height="18" rx="4" fill="#2563EB" stroke="#0F172A" stroke-width="1.5"/>
+                <line x1="255" y1="333" x2="300" y2="333" stroke="#94A3B8" stroke-width="6"/>
+                <line x1="340" y1="333" x2="385" y2="333" stroke="#94A3B8" stroke-width="6"/>
+              </g>
+
+              <!-- Main Structural Frame -->
+              <rect x="115" y="220" width="410" height="104" rx="4" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5"/>
+
+              <!-- 4. Counterweight Steel Blocks (Left & Right) -->
+              <g id="hl-429-4">
+                <rect x="125" y="232" width="105" height="24" fill="#334155" stroke="#0F172A" stroke-width="1.5"/>
+                <rect x="125" y="260" width="105" height="24" fill="#334155" stroke="#0F172A" stroke-width="1.5"/>
+                <rect x="125" y="288" width="105" height="24" fill="#334155" stroke="#0F172A" stroke-width="1.5"/>
+                <rect x="410" y="232" width="105" height="24" fill="#334155" stroke="#0F172A" stroke-width="1.5"/>
+                <rect x="410" y="260" width="105" height="24" fill="#334155" stroke="#0F172A" stroke-width="1.5"/>
+                <rect x="410" y="288" width="105" height="24" fill="#334155" stroke="#0F172A" stroke-width="1.5"/>
+                <text x="177" y="276" text-anchor="middle" fill="#F8FAFC" font-size="11" font-family="JetBrains Mono" font-weight="bold">COUNTERWEIGHT</text>
+                <text x="462" y="276" text-anchor="middle" fill="#F8FAFC" font-size="11" font-family="JetBrains Mono" font-weight="bold">COUNTERWEIGHT</text>
+              </g>
+
+              <!-- 2. Vertical Hydraulic Pressing Cylinders -->
+              <g id="hl-429-2">
+                <rect x="255" y="100" width="26" height="150" rx="3" fill="#1D4ED8" stroke="#0F172A" stroke-width="2"/>
+                <rect x="359" y="100" width="26" height="150" rx="3" fill="#1D4ED8" stroke="#0F172A" stroke-width="2"/>
+                <!-- Piston rods -->
+                <rect x="263" y="250" width="10" height="45" fill="#CBD5E1" stroke="#334155" stroke-width="1.5"/>
+                <rect x="367" y="250" width="10" height="45" fill="#CBD5E1" stroke="#334155" stroke-width="1.5"/>
+              </g>
+
+              <!-- 3. Pile Clamping Box -->
+              <g id="hl-429-3">
+                <rect x="275" y="255" width="90" height="58" rx="4" fill="#F59E0B" stroke="#78350F" stroke-width="2.5"/>
+                <rect x="292" y="264" width="12" height="40" fill="#1E293B"/>
+                <rect x="336" y="264" width="12" height="40" fill="#1E293B"/>
+              </g>
+
+              <!-- 1. Spun Pile (Upper & Lower) -->
+              <g id="hl-429-1">
+                <rect x="304" y="38" width="32" height="425" fill="#94A3B8" stroke="#1E293B" stroke-width="2"/>
+                <rect x="304" y="38" width="32" height="10" fill="#DC2626"/>
+                <line x1="320" y1="48" x2="320" y2="463" stroke="#475569" stroke-width="1" stroke-dasharray="6,4"/>
+              </g>
+
+              <!-- Force Reaction Arrows -->
+              <path d="M 320 65 L 320 115" stroke="#DC2626" stroke-width="3" marker-end="url(#arrRed)"/>
+              <text x="20" y="28" font-size="13" font-weight="bold" fill="#0F172A" font-family="Prompt">รูปที่ 4-29 แผนภาพเครื่องจักรติดตั้งเสาเข็มโดยวิธีกดด้วยไฮโดรลิกส์</text>
+            </svg>
+
+            <!-- VIEW B: Realistic 420-Ton Site Rig (Fig 4-30) -->
+            <svg id="svg-fig-430" viewBox="0 0 640 480" class="w-full h-full hidden">
+              <defs>
+                <linearGradient id="sky430" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#BAE6FD"/>
+                  <stop offset="100%" stop-color="#F0F9FF"/>
+                </linearGradient>
+                <linearGradient id="blueSteel" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#1E3A8A"/>
+                  <stop offset="50%" stop-color="#2563EB"/>
+                  <stop offset="100%" stop-color="#1E40AF"/>
+                </linearGradient>
+                <linearGradient id="yellowPack" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#FBBF24"/>
+                  <stop offset="100%" stop-color="#D97706"/>
+                </linearGradient>
+              </defs>
+              <!-- Sky & Dirt Ground -->
+              <rect width="640" height="365" fill="url(#sky430)"/>
+              <rect x="0" y="365" width="640" height="115" fill="#C2A382"/>
+              <line x1="0" y1="365" x2="640" y2="365" stroke="#92400E" stroke-width="2"/>
+
+              <!-- Background Flatbed Truck with Spare Spun Piles -->
+              <g opacity="0.88">
+                <rect x="12" y="318" width="135" height="18" fill="#475569" stroke="#1E293B"/>
+                <!-- Spare Spun Piles on truck -->
+                <rect x="18" y="305" width="122" height="11" rx="4" fill="#94A3B8" stroke="#475569"/>
+                <rect x="18" y="305" width="7" height="11" fill="#DC2626"/>
+                <rect x="24" y="294" width="115" height="11" rx="4" fill="#CBD5E1" stroke="#475569"/>
+                <rect x="24" y="294" width="7" height="11" fill="#DC2626"/>
+                <!-- Wheels -->
+                <circle cx="38" cy="345" r="14" fill="#1E293B" stroke="#64748B" stroke-width="3"/>
+                <circle cx="72" cy="345" r="14" fill="#1E293B" stroke="#64748B" stroke-width="3"/>
+                <circle cx="122" cy="345" r="14" fill="#1E293B" stroke="#64748B" stroke-width="3"/>
+              </g>
+
+              <!-- 6. Massive Steel Base Skids / Boat Pads -->
+              <g id="hl-430-6">
+                <polygon points="145,400 505,400 520,425 130,425" fill="#334155" stroke="#0F172A" stroke-width="2"/>
+                <rect x="175" y="376" width="300" height="24" fill="#475569" stroke="#0F172A" stroke-width="2"/>
+              </g>
+
+              <!-- 5. Walking Cylinders & Outrigger Legs -->
+              <g id="hl-430-5">
+                <rect x="188" y="310" width="26" height="68" fill="#1D4ED8" stroke="#0F172A" stroke-width="1.5"/>
+                <rect x="195" y="355" width="12" height="25" fill="#E2E8F0"/>
+                <rect x="436" y="310" width="26" height="68" fill="#1D4ED8" stroke="#0F172A" stroke-width="1.5"/>
+                <rect x="443" y="355" width="12" height="25" fill="#E2E8F0"/>
+                <rect x="255" y="355" width="140" height="16" rx="3" fill="#2563EB" stroke="#0F172A"/>
+              </g>
+
+              <!-- 4. Dark-Steel Stacked Counterweight Blocks (Left & Right) -->
+              <g id="hl-430-4">
+                <rect x="155" y="255" width="85" height="65" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+                <line x1="155" y1="276" x2="240" y2="276" stroke="#475569" stroke-width="1.5"/>
+                <line x1="155" y1="298" x2="240" y2="298" stroke="#475569" stroke-width="1.5"/>
+                <rect x="410" y="255" width="95" height="65" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+                <line x1="410" y1="276" x2="505" y2="276" stroke="#475569" stroke-width="1.5"/>
+                <line x1="410" y1="298" x2="505" y2="298" stroke="#475569" stroke-width="1.5"/>
+                <text x="457" y="292" text-anchor="middle" fill="#FACC15" font-size="11" font-family="JetBrains Mono" font-weight="bold">35 TON × 8</text>
+              </g>
+
+              <!-- Heavy Blue Steel Chassis (SCE 420 TON) -->
+              <rect x="215" y="245" width="220" height="92" rx="4" fill="url(#blueSteel)" stroke="#0F172A" stroke-width="2"/>
+              <rect x="268" y="262" width="114" height="30" rx="3" fill="#0F172A" opacity="0.5"/>
+              <text x="325" y="282" text-anchor="middle" fill="#FFFFFF" font-size="14" font-family="JetBrains Mono" font-weight="bold">SCE 420 TON</text>
+              <text x="238" y="324" fill="#BFDBFE" font-size="10" font-family="JetBrains Mono" font-weight="bold">35 TON</text>
+              <text x="382" y="324" fill="#BFDBFE" font-size="10" font-family="JetBrains Mono" font-weight="bold">35 TON</text>
+
+              <!-- Yellow Diesel Power Pack on Top -->
+              <rect x="228" y="182" width="76" height="63" rx="4" fill="url(#yellowPack)" stroke="#78350F" stroke-width="2"/>
+              <line x1="238" y1="196" x2="294" y2="196" stroke="#78350F" stroke-width="2"/>
+              <line x1="238" y1="206" x2="294" y2="206" stroke="#78350F" stroke-width="2"/>
+              <line x1="238" y1="216" x2="294" y2="216" stroke="#78350F" stroke-width="2"/>
+              <rect x="242" y="156" width="8" height="26" fill="#334155"/>
+
+              <!-- 2. Tall Blue Vertical Hydraulic Pressing Cylinders -->
+              <g id="hl-430-2">
+                <rect x="315" y="112" width="22" height="133" rx="3" fill="#2563EB" stroke="#0F172A" stroke-width="2"/>
+                <rect x="378" y="112" width="22" height="133" rx="3" fill="#2563EB" stroke="#0F172A" stroke-width="2"/>
+              </g>
+
+              <!-- 3. Pile Clamping Box -->
+              <g id="hl-430-3">
+                <rect x="332" y="210" width="52" height="44" rx="3" fill="#F59E0B" stroke="#78350F" stroke-width="2"/>
+              </g>
+
+              <!-- 1. Grey Cylindrical Spun Pile with Red-Painted End -->
+              <g id="hl-430-1">
+                <rect x="346" y="42" width="24" height="358" fill="#94A3B8" stroke="#1E293B" stroke-width="2"/>
+                <rect x="346" y="42" width="24" height="10" fill="#DC2626"/>
+              </g>
+
+              <!-- Site Engineer with White Hard Hat (Human Scale ~1.7m) -->
+              <g transform="translate(548, 322)">
+                <circle cx="14" cy="14" r="9" fill="#FDE68A" stroke="#78350F"/>
+                <!-- White Hard Hat -->
+                <path d="M4,12 Q14,0 24,12 Z" fill="#FFFFFF" stroke="#334155" stroke-width="1.5"/>
+                <line x1="2" y1="12" x2="26" y2="12" stroke="#334155" stroke-width="1.5"/>
+                <!-- Shirt & Pants -->
+                <rect x="6" y="24" width="16" height="28" rx="3" fill="#E0F2FE" stroke="#0369A1"/>
+                <rect x="7" y="52" width="6" height="26" fill="#1E293B"/>
+                <rect x="15" y="52" width="6" height="26" fill="#1E293B"/>
+                <text x="14" y="92" text-anchor="middle" font-size="10" fill="#0F172A" font-family="Prompt" font-weight="bold">วิศวกร (สเกล ~1.7ม.)</text>
+              </g>
+
+              <text x="16" y="26" font-size="13" font-weight="bold" fill="#0F172A" font-family="Prompt">รูปที่ 4-30 เครื่องจักรติดตั้งเสาเข็มระบบกดที่มีแรงกดสูงสุด 420 ตัน (Spun Pile 21 ม.)</text>
+            </svg>
+
+            <!-- Numbered Interactive Hotspots (1-6) -->
+            <button data-hs="1" style="left: 51%; top: 16%;" class="hotspot-btn active-hs absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-engblue text-white font-mono font-bold text-xs border-2 border-white shadow-lg flex items-center justify-center transition">1</button>
+            <button data-hs="2" style="left: 42%; top: 34%;" class="hotspot-btn absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-engblue text-white font-mono font-bold text-xs border-2 border-white shadow-lg flex items-center justify-center transition">2</button>
+            <button data-hs="3" style="left: 53%; top: 56%;" class="hotspot-btn absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-engblue text-white font-mono font-bold text-xs border-2 border-white shadow-lg flex items-center justify-center transition">3</button>
+            <button data-hs="4" style="left: 72%; top: 58%;" class="hotspot-btn absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-engblue text-white font-mono font-bold text-xs border-2 border-white shadow-lg flex items-center justify-center transition">4</button>
+            <button data-hs="5" style="left: 33%; top: 71%;" class="hotspot-btn absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-engblue text-white font-mono font-bold text-xs border-2 border-white shadow-lg flex items-center justify-center transition">5</button>
+            <button data-hs="6" style="left: 52%; top: 82%;" class="hotspot-btn absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-engblue text-white font-mono font-bold text-xs border-2 border-white shadow-lg flex items-center justify-center transition">6</button>
+          </div>
+        </div>
+
+        <!-- Right: Detail Card + Mini Zoom SVG + 6 Component Selector Cards -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Selected Component Detail -->
+          <div class="bg-white rounded-2xl border-2 border-engblue/30 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span id="hs-badge" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-mono text-xs font-bold">ชิ้นส่วนหมายเลข 1</span>
+              <span class="text-xs font-mono text-slate-500">อ้างอิง รูปที่ 4-29 & 4-30</span>
+            </div>
+            <h3 id="hs-title" class="font-display font-bold text-lg text-navy">เสาเข็มส่วนบน (Spun Pile / Precast Pile)</h3>
+            <p id="hs-desc" class="text-sm text-slate-700 leading-relaxed"></p>
+            <!-- Mini Zoomed-In SVG -->
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-4">
+              <svg id="hs-mini-svg" viewBox="0 0 120 80" class="w-28 h-20 shrink-0 rounded-lg bg-white border border-slate-200"></svg>
+              <div id="hs-mini-note" class="text-xs text-slate-600 leading-relaxed"></div>
+            </div>
+          </div>
+
+          <!-- 6 Clickable Component Cards -->
+          <div class="grid grid-cols-2 gap-2" id="hs-card-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 2: ห้องทดลองกดเสาเข็ม 21 ม. (SIMULATOR + UPLIFT)            -->
+    <!-- =================================================================== -->
+    <section id="tab-2" class="tab-panel hidden space-y-6">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider text-engblue font-bold">Module 02 • กรณีศึกษาชั้นดินกรุงเทพฯ (Spun Pile ยาว 21 ม.)</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy mt-1">ห้องทดลองจำลองการกดเสาเข็มและภาวะเครื่องลอยตัว (Uplift)</h2>
+        <p class="text-slate-600 mt-1 text-sm sm:text-base">ทดลองกดเสาเข็ม Spun Pile ยาว 21 ม. ผ่านชั้นดินอ่อน ดินแข็ง และชั้นทรายแน่น พร้อมปรับน้ำหนัก Counterweight เพื่อสังเกตภาวะ Machine Uplift</p>
+      </div>
+
+      <!-- Uplift Warning Banner -->
+      <div id="uplift-banner" class="hidden p-4 rounded-2xl bg-red-600 text-white font-display font-semibold text-sm sm:text-base shadow-lg flex items-center gap-3 animate-pulse">
+        <span class="text-2xl">⚠️</span>
+        <span>แรงต้านดินเกินน้ำหนักถ่วง! เครื่องจักรถูกดันลอยตัว (Machine Uplift) — ไม่สามารถกดเสาเข็มลงต่อได้ ต้องเพิ่ม Counterweight</span>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Animated Pressing Canvas -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+          <div class="w-full h-[460px] rounded-xl border border-slate-300 bg-sky-50 overflow-hidden relative">
+            <canvas id="press-canvas" class="w-full h-full block"></canvas>
+            <div id="press-phase-badge" class="absolute top-3 left-3 px-3 py-1.5 rounded-lg bg-navy/90 text-white text-xs font-display">
+              สถานะ: พร้อมกดเสาเข็ม (ความลึก 0.0 ม.)
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Controls, Gauges & Force-Depth Graph -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Counterweight Slider -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+            <div class="flex justify-between items-center">
+              <label for="cw-slider" class="text-sm font-display font-bold text-navy">น้ำหนักเครื่องจักร + Counterweight ($W_{\text{total}}$)</label>
+              <span id="cw-val" class="font-mono font-bold text-engblue text-base">420 ตัน</span>
+            </div>
+            <input id="cw-slider" type="range" min="120" max="420" step="20" value="420" class="w-full" />
+            <div class="flex justify-between text-xs font-mono text-slate-500">
+              <span>120 ตัน (เบา)</span>
+              <span>280 ตัน</span>
+              <span>420 ตัน (สูงสุด)</span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="grid grid-cols-3 gap-2 pt-2">
+              <button id="btn-stroke" class="px-3 py-2 rounded-xl bg-engblue hover:bg-blue-700 text-white font-display font-semibold text-xs shadow-sm transition">
+                ⬇ กด 1 จังหวะ
+              </button>
+              <button id="btn-auto-press" class="px-3 py-2 rounded-xl bg-amberwarn hover:bg-amber-600 text-navy font-display font-semibold text-xs shadow-sm transition">
+                ▶ อัตโนมัติ 0→21ม.
+              </button>
+              <button id="btn-reset-press" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-semibold text-xs border border-slate-300 transition">
+                ↺ รีเซ็ต
+              </button>
+            </div>
+          </div>
+
+          <!-- Digital Telemetry Gauges -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2.5">
+            <div class="bg-white rounded-xl border border-slate-200 p-3">
+              <div class="text-xs text-slate-500">ความลึกปลายเสาเข็ม</div>
+              <div id="tel-depth" class="font-mono font-bold text-navy text-lg">0.0 m</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-3">
+              <div class="text-xs text-slate-500">แรงกดปัจจุบัน ($P_{\text{press}}$)</div>
+              <div id="tel-force" class="font-mono font-bold text-engblue text-lg">0 ton</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-3">
+              <div class="text-xs text-slate-500">แรงกดคงเหลือที่ฐาน ($R_{\text{ground}}$)</div>
+              <div id="tel-ground" class="font-mono font-bold text-emerald-700 text-lg">420 ton</div>
+            </div>
+            <div class="bg-white rounded-xl border border-slate-200 p-3">
+              <div class="text-xs text-slate-500">ความดันน้ำมันไฮโดรลิกส์</div>
+              <div id="tel-mpa" class="font-mono font-bold text-amber-700 text-lg">0.0 MPa</div>
+            </div>
+          </div>
+
+          <!-- Live Force vs Depth Graph -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3">
+            <div class="text-xs font-display font-bold text-navy mb-2">กราฟแรงกดกับความลึก (Pressing Force vs. Depth)</div>
+            <div class="w-full h-[185px] rounded-lg border border-slate-100 bg-slate-50 overflow-hidden">
+              <canvas id="graph-canvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 3: กลไกการเดินเคลื่อนย้ายตัวเอง (STEP-WALKING)               -->
+    <!-- =================================================================== -->
+    <section id="tab-3" class="tab-panel hidden space-y-6">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider text-engblue font-bold">Module 03 • กลไกการเคลื่อนที่โดยไม่ใช้รถเครน</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy mt-1">กลไกการเดินเคลื่อนย้ายตัวเอง (Step-Walking Mechanism)</h2>
+        <p class="text-slate-600 mt-1 text-sm sm:text-base">เครื่องจักรหนัก 420 ตันเคลื่อนที่ไปตามตำแหน่งเสาเข็มในไซต์งานได้อย่างไร? ศึกษาการทำงานสลับกันระหว่าง <strong>ฐานเรือยาว (Long Boat)</strong> และ <strong>ฐานเรือสั้น (Short Boat)</strong></p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button data-wstep="1" class="walk-btn px-3 py-1.5 rounded-xl text-xs font-display font-semibold bg-engblue text-white">ขั้นที่ 1: ยกฐานเรือสั้น</button>
+            <button data-wstep="2" class="walk-btn px-3 py-1.5 rounded-xl text-xs font-display font-semibold bg-white border border-slate-300 text-slate-700">ขั้นที่ 2: ดันฐานเรือสั้นไปหน้า</button>
+            <button data-wstep="3" class="walk-btn px-3 py-1.5 rounded-xl text-xs font-display font-semibold bg-white border border-slate-300 text-slate-700">ขั้นที่ 3: วางเรือสั้น/ยกเรือยาว</button>
+            <button data-wstep="4" class="walk-btn px-3 py-1.5 rounded-xl text-xs font-display font-semibold bg-white border border-slate-300 text-slate-700">ขั้นที่ 4: เลื่อนตัวเครื่องตามไป</button>
+          </div>
+          <button id="btn-auto-walk" class="px-4 py-1.5 rounded-xl bg-amberwarn hover:bg-amber-600 text-navy font-display font-semibold text-xs shadow-sm transition">
+            ▶ เล่นต่อเนื่อง (Auto Walk)
+          </button>
+        </div>
+
+        <div class="grid lg:grid-cols-12">
+          <div class="lg:col-span-8 p-4 bg-slate-900/5">
+            <div class="w-full h-[350px] rounded-xl border border-slate-300 bg-sky-50 overflow-hidden">
+              <canvas id="walk-canvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+          <div class="lg:col-span-4 p-5 border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col justify-between gap-4">
+            <div id="walk-desc" class="p-4 rounded-xl bg-blue-50 border border-blue-100 text-sm text-slate-700 leading-relaxed">
+              <strong class="text-navy font-display block mb-1">ขั้นที่ 1: ยกฐานเรือสั้น (Short Boat) ขึ้นจากพื้น</strong>
+              น้ำหนักเครื่องจักร 420 ตันทั้งหมดถ่ายลงสู่ <strong>ฐานเรือยาว (Long Boat)</strong> เพื่อยึดตัวเครื่องให้นิ่งกับพื้นดิน
+            </div>
+            <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-slate-700 space-y-1.5">
+              <div class="font-display font-bold text-amber-900">💡 จุดสังเกตทางวิศวกรรม</div>
+              <p>• ฐานเรือเหล็กมีพื้นที่สัมผัสกว้างมากเพื่อกระจายแรงกด 420 ตัน ไม่ให้จมลงในดินเหนียวอ่อน</p>
+              <p>• ใช้กระบอกไฮโดรลิกส์แนวดิ่ง 4 ตัว (ยก/วาง) และกระบอกแนวนอน 2 ตัว (ดัน/ดึง)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 4: แรงสั่นสะเทือน (กด vs ตอก) & สมการ KaTeX + ตัวอย่างสด     -->
+    <!-- =================================================================== -->
+    <section id="tab-4" class="tab-panel hidden space-y-8">
+      <!-- Part A: Vibration & Noise Split-Screen Simulator -->
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-wider text-engblue font-bold">Module 04 (Part A) • เปรียบเทียบผลกระทบต่ออาคารข้างเคียง</span>
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy mt-1">เปรียบเทียบแรงสั่นสะเทือนและเสียง: ตอกเสาเข็ม vs กดด้วยไฮโดรลิกส์</h2>
+          </div>
+          <button id="btn-vib-toggle" class="px-4 py-2 rounded-xl bg-navy hover:bg-slate-800 text-white font-display font-semibold text-xs sm:text-sm transition">
+            ⏸ หยุดชั่วคราว
+          </button>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
+          <div class="w-full h-[300px] rounded-xl border border-slate-300 bg-slate-50 overflow-hidden">
+            <canvas id="vib-canvas" class="w-full h-full block"></canvas>
+          </div>
+          <!-- Dual-Channel Seismograph -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-center text-xs font-display font-bold text-navy">
+              <span>📈 เครื่องวัดแรงสั่นสะเทือนแบบ Real-time (Seismograph: PPV mm/s vs. Time)</span>
+              <span class="text-red-600 font-mono">เส้นประแดง = เกณฑ์ปลอดภัยอาคารอ่อนไหว (3.0 mm/s)</span>
+            </div>
+            <div class="w-full h-[140px] rounded-xl border border-slate-200 bg-navy overflow-hidden">
+              <canvas id="seismo-canvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part B: KaTeX Formula Cards & 2 Live Interactive Examples -->
+      <div class="space-y-5">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-engblue font-bold">Module 04 (Part B) • ศูนย์รวมสมการและตัวอย่างการคำนวณสด</span>
+          <h2 class="font-display text-2xl font-bold text-navy mt-1">สมการออกแบบและตัวอย่างการคำนวณแบบปรับค่าได้</h2>
+        </div>
+
+        <!-- 3 Core Formula Cards -->
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-mono font-bold text-engblue mb-2">1. แรงกดสูงสุดจากน้ำหนักปฏิกิริยา</div>
+            <div class="py-2 text-center bg-slate-50 rounded-xl border border-slate-100 text-sm">
+              $$P_{\max} \le W_{\text{total}} = W_{\text{machine}} + n \cdot W_{\text{cw}}$$
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-mono font-bold text-engblue mb-2">2. แรงกดจากระบบกระบอกไฮโดรลิกส์</div>
+            <div class="py-2 text-center bg-slate-50 rounded-xl border border-slate-100 text-sm">
+              $$P_{\text{press}} = N_{\text{cyl}} \cdot p \cdot \frac{\pi d^2}{4}$$
+            </div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <div class="text-xs font-mono font-bold text-engblue mb-2">3. ตรวจสอบแรงดันใต้ฐานบนดินอ่อน</div>
+            <div class="py-2 text-center bg-slate-50 rounded-xl border border-slate-100 text-sm">
+              $$q_{\text{ground}} = \frac{W_{\text{total}}}{A_{\text{base}}} \le q_{\text{allow}}$$
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Example 1 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 bg-slate-50 border-b border-slate-200">
+            <span class="px-2.5 py-0.5 rounded bg-engblue text-white text-xs font-mono font-bold">ตัวอย่างที่ 1 • อ้างอิงเครื่องจักร 420 ตัน (รูปที่ 4-30)</span>
+            <h3 class="font-display font-bold text-navy text-base mt-1">คำนวณน้ำหนักปฏิกิริยารวม ($W_{\text{total}}$) และความดันน้ำมันไฮโดรลิกส์ที่ต้องการ</h3>
+          </div>
+          <div class="p-5 grid lg:grid-cols-12 gap-5 items-center">
+            <div class="lg:col-span-5 space-y-3 text-xs">
+              <div>
+                <div class="flex justify-between mb-1"><span>น้ำหนักตัวเครื่องเปล่า ($W_{\text{machine}}$)</span><span id="ex1-wm-val" class="font-mono font-bold text-engblue">140 ตัน</span></div>
+                <input id="ex1-wm" type="range" min="100" max="200" step="10" value="140" class="w-full"/>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span>จำนวนแท่ง Counterweight ($n$, แท่งละ 35 ตัน)</span><span id="ex1-n-val" class="font-mono font-bold text-engblue">8 แท่ง</span></div>
+                <input id="ex1-n" type="range" min="2" max="10" step="1" value="8" class="w-full"/>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span>ขนาดลูกสูบกระบอกกด ($d$, จำนวน 2 กระบอก)</span><span id="ex1-d-val" class="font-mono font-bold text-engblue">320 มม.</span></div>
+                <input id="ex1-d" type="range" min="240" max="400" step="20" value="320" class="w-full"/>
+              </div>
+            </div>
+            <div id="ex1-out" class="lg:col-span-7 p-4 rounded-xl bg-blue-50/60 border border-blue-100 text-sm space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- Interactive Example 2 -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 bg-slate-50 border-b border-slate-200">
+            <span class="px-2.5 py-0.5 rounded bg-amberwarn text-navy text-xs font-mono font-bold">ตัวอย่างที่ 2 • ตรวจสอบเสถียรภาพบนดินเหนียวอ่อนกรุงเทพฯ</span>
+            <h3 class="font-display font-bold text-navy text-base mt-1">ตรวจสอบแรงดันใต้ฐานเรือเหล็ก ($q_{\text{ground}}$) ป้องกันเครื่องจักรจมตัว</h3>
+          </div>
+          <div class="p-5 grid lg:grid-cols-12 gap-5 items-center">
+            <div class="lg:col-span-5 space-y-3 text-xs">
+              <div>
+                <div class="flex justify-between mb-1"><span>น้ำหนักเครื่องจักรรวม ($W_{\text{total}}$)</span><span id="ex2-w-val" class="font-mono font-bold text-engblue">420 ตัน</span></div>
+                <input id="ex2-w" type="range" min="180" max="500" step="20" value="420" class="w-full"/>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span>พื้นที่ฐานเรือเหล็ก ($A_{\text{base}}$)</span><span id="ex2-a-val" class="font-mono font-bold text-engblue">35 ม²</span></div>
+                <input id="ex2-a" type="range" min="15" max="60" step="5" value="35" class="w-full"/>
+              </div>
+              <div>
+                <div class="flex justify-between mb-1"><span>กำลังรับน้ำหนักปลอดภัยผิวดิน ($q_{\text{allow}}$)</span><span id="ex2-q-val" class="font-mono font-bold text-engblue">10.0 t/m²</span></div>
+                <input id="ex2-q" type="range" min="5" max="20" step="1" value="10" class="w-full"/>
+              </div>
+            </div>
+            <div id="ex2-out" class="lg:col-span-7 p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm space-y-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MODULE 5: แบบทดสอบสถานการณ์หน้างานจริง (4 ข้อ)                      -->
+    <!-- =================================================================== -->
+    <section id="tab-5" class="tab-panel hidden space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-engblue font-bold">Module 05 • Interactive Field Engineering Quiz</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy mt-1">แบบทดสอบสถานการณ์หน้างานจริง (บทที่ 4.3)</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="px-4 py-2 rounded-xl bg-navy text-white font-display text-sm font-semibold">
+            คะแนน: <span id="q-score" class="text-amberwarn font-mono">0</span> / 4
+          </div>
+          <button id="btn-reset-quiz" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-display font-semibold text-slate-700 hover:bg-slate-100 transition">
+            ↺ ทำใหม่
+          </button>
+        </div>
+      </div>
+
+      <div id="quiz-container" class="grid md:grid-cols-2 gap-5"></div>
+    </section>
+
+  </main>
+
+  <footer class="bg-navy text-slate-400 py-7 mt-12 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div>สื่อการเรียนรู้แบบอินเทอร์แอคทีฟ วิชาวิศวกรรมฐานราก • บทที่ 4.3 Hydraulic Static Pile Driver</div>
+      <div>อ้างอิง: ตำราวิศวกรรมฐานราก (ผศ.ดร.พรพจน์ ตันเส็ง) หน้า 122–123</div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT                                                            -->
+  <!-- ===================================================================== -->
+  <script>
+    function renderMathIn(el) {
+      if (typeof renderMathInElement === 'function' && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function resizeCanvas(c, ctx) {
+      if (!c || !c.parentElement) return;
+      const r = c.parentElement.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      c.width = r.width * dpr;
+      c.height = r.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // -----------------------------------------------------------------------
+    // TOP BAR: PROJECTOR MODE & 5-TAB NAVIGATION
+    // -----------------------------------------------------------------------
+    document.getElementById('btn-projector').addEventListener('click', (e) => {
+      document.body.classList.toggle('projector-mode');
+      e.currentTarget.classList.toggle('bg-amberwarn');
+      e.currentTarget.classList.toggle('text-navy');
+    });
+
+    let activeTab = 'tab-1';
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('.nav-tab').forEach(b => {
+          const on = b.dataset.tab === activeTab;
+          b.className = on
+            ? 'nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-engblue text-white shadow-sm transition'
+            : 'nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-slate-800/80 text-slate-300 hover:bg-slate-700 hover:text-white transition';
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(activeTab).classList.remove('hidden');
+
+        // Resize canvases when their tab becomes visible
+        setTimeout(() => {
+          if (activeTab === 'tab-2') {
+            resizeCanvas(pressCanvas, pressCtx);
+            resizeCanvas(graphCanvas, graphCtx);
+            drawPressGraph();
+          } else if (activeTab === 'tab-3') {
+            resizeCanvas(walkCanvas, walkCtx);
+            drawWalkScene();
+          } else if (activeTab === 'tab-4') {
+            resizeCanvas(vibCanvas, vibCtx);
+            resizeCanvas(seismoCanvas, seismoCtx);
+          }
+        }, 40);
+      });
+    });
+
+    // -----------------------------------------------------------------------
+    // MODULE 1: BLUEPRINT (4-29) & REALISTIC 420-TON RIG (4-30) + HOTSPOTS
+    // -----------------------------------------------------------------------
+    const hsData = {
+      1: {
+        name: 'เสาเข็มส่วนบน (Spun Pile / Precast Pile)',
+        short: 'เสาเข็ม Spun Pile',
+        desc: 'เสาเข็มคอนกรีตอัดแรงหล่อสำเร็จรูป (นิยมใช้ Spun Pile หน้าตัดกลมกลวงเพราะรับแรงอัดและแรงบีบจากกล่องจับยึดได้ดี) ในรูปที่ 4-30 ใช้กดเสาเข็มยาว 21 เมตร ลงในชั้นดินกรุงเทพฯ',
+        miniNote: 'ทาสีแดงที่ปลายหัวเสาเข็มเพื่อสังเกตแนวและระยะจมขณะกด',
+        miniSvg: `<rect x="48" y="8" width="24" height="64" fill="#94A3B8" stroke="#1E293B" stroke-width="2"/>
+                  <rect x="48" y="8" width="24" height="8" fill="#DC2626"/>
+                  <ellipse cx="60" cy="72" rx="12" ry="4" fill="#64748B" stroke="#1E293B"/>`
+      },
+      2: {
+        name: 'กระบอกไฮโดรลิกส์สำหรับออกแรงกด (Pressing Cylinders)',
+        short: 'กระบอกไฮโดรลิกส์กด',
+        desc: 'แม่แรงไฮโดรลิกส์แนวตั้งขนาดใหญ่ (มักมี 2–4 กระบอกคู่กัน) ทำหน้าที่ออกแรงกดสถิต (Static Force) ผ่านกล่องจับยึดลงสู่เสาเข็มอย่างนุ่มนวลและต่อเนื่อง แทนการกระแทกด้วยลูกตุ้มตอก',
+        miniNote: 'ยืดตัวกดลงครั้งละ 1 จังหวะ (Stroke ≈ 1.5–2.0 ม.) แล้วหดกลับขึ้นไปจับใหม่',
+        miniSvg: `<rect x="28" y="10" width="18" height="44" fill="#1D4ED8" stroke="#0F172A" stroke-width="1.5"/>
+                  <rect x="33" y="54" width="8" height="18" fill="#CBD5E1" stroke="#334155"/>
+                  <rect x="74" y="10" width="18" height="44" fill="#1D4ED8" stroke="#0F172A" stroke-width="1.5"/>
+                  <rect x="79" y="54" width="8" height="18" fill="#CBD5E1" stroke="#334155"/>
+                  <path d="M60,18 L60,62" stroke="#DC2626" stroke-width="3"/>`
+      },
+      3: {
+        name: 'กล่องจับยึดเสาเข็ม (Pile Clamping Box)',
+        short: 'Pile Clamping Box',
+        desc: 'ชุดประกับเหล็กไฮโดรลิกส์ที่โอบรัดรอบตัวเสาเข็มด้วยแรงเสียดทานสูง เพื่อถ่ายแรงกดจากแม่แรงไฮโดรลิกส์ลงสู่เสาเข็มโดยไม่ทำให้เนื้อคอนกรีตแตกหัก',
+        miniNote: 'ขากรรไกรไฮโดรลิกส์บีบเข้าจับเสาเข็มขณะกด และคลายออกเมื่อยกกระบอกขึ้น',
+        miniSvg: `<rect x="48" y="6" width="24" height="68" fill="#94A3B8" stroke="#334155"/>
+                  <rect x="22" y="22" width="26" height="36" rx="3" fill="#F59E0B" stroke="#78350F" stroke-width="2"/>
+                  <rect x="72" y="22" width="26" height="36" rx="3" fill="#F59E0B" stroke="#78350F" stroke-width="2"/>
+                  <path d="M12,40 L22,40 M108,40 L98,40" stroke="#DC2626" stroke-width="3"/>`
+      },
+      4: {
+        name: 'แท่งเหล็กถ่วงน้ำหนัก (Counterweight)',
+        short: 'Counterweight',
+        desc: 'แท่งเหล็กหล่อหรือคอนกรีตเสริมเหล็กหนักแท่งละ 35 ตัน วางเรียงสองข้างตัวเครื่องเพื่อสร้าง "แรงปฏิกิริยา (Reaction Force)" ต้านทานแรงกดเสาเข็ม (เช่น น้ำหนักรวม 420 ตัน = แรงกดสูงสุด 420 ตัน)',
+        miniNote: 'หลักฟิสิกส์สำคัญ: แรงกดสูงสุดต้องไม่เกินน้ำหนักรวมของเครื่องจักรและ Counterweight',
+        miniSvg: `<rect x="18" y="16" width="84" height="16" fill="#334155" stroke="#0F172A"/>
+                  <rect x="18" y="34" width="84" height="16" fill="#1E293B" stroke="#0F172A"/>
+                  <rect x="18" y="52" width="84" height="16" fill="#334155" stroke="#0F172A"/>
+                  <text x="60" y="45" text-anchor="middle" fill="#FACC15" font-size="10" font-family="JetBrains Mono" font-weight="bold">35 TON</text>`
+      },
+      5: {
+        name: 'กระบอกไฮโดรลิกส์สำหรับเลื่อนตำแหน่ง (Walking Cylinders)',
+        short: 'กระบอกเลื่อนตำแหน่ง',
+        desc: 'กระบอกไฮโดรลิกส์แนวนอนและแนวดิ่งสำหรับยกและเลื่อนตัวเครื่องจักรหนัก 420 ตัน ให้เดินเคลื่อนที่ไปยังตำแหน่งเสาเข็มต้นถัดไปได้ด้วยตัวเองโดยไม่ต้องใช้รถเครนยก',
+        miniNote: 'ทำงานร่วมกับฐานเรือยาวและฐานเรือสั้น (ดูแอนิเมชันในแท็บที่ 3)',
+        miniSvg: `<rect x="20" y="32" width="54" height="16" rx="3" fill="#2563EB" stroke="#0F172A"/>
+                  <rect x="74" y="36" width="28" height="8" fill="#CBD5E1" stroke="#334155"/>
+                  <path d="M35,20 L85,20" stroke="#059669" stroke-width="2.5"/>`
+      },
+      6: {
+        name: 'ฐานเครื่องจักรวางบนดิน (Base Skids / Boat Pads)',
+        short: 'ฐานเครื่องจักร',
+        desc: 'ฐานแผ่นเหล็กขนาดใหญ่คล้ายท้องเรือ (Long Boat & Short Boat) ทำหน้าที่กระจายน้ำหนักเครื่องจักร 420 ตันลงสู่ผิวดินอ่อนเพื่อป้องกันการจมตัวหรือเอียงขณะกดเสาเข็ม',
+        miniNote: 'บนดินเหนียวอ่อนกรุงเทพฯ มักต้องปูแผ่นเหล็ก (Steel Plate) เสริมใต้ฐาน',
+        miniSvg: `<polygon points="15,48 105,48 112,64 8,64" fill="#475569" stroke="#0F172A" stroke-width="2"/>
+                  <line x1="0" y1="64" x2="120" y2="64" stroke="#92400E" stroke-width="3"/>
+                  <path d="M35,24 L35,44 M60,24 L60,44 M85,24 L85,44" stroke="#1D4ED8" stroke-width="2.5"/>`
+      }
+    };
+
+    function selectHotspot(id) {
+      const d = hsData[id];
+      document.querySelectorAll('.hotspot-btn').forEach(b => b.classList.toggle('active-hs', Number(b.dataset.hs) === id));
+      document.querySelectorAll('.hs-card').forEach(c => {
+        const on = Number(c.dataset.hs) === id;
+        c.className = on
+          ? 'hs-card text-left p-2.5 rounded-xl border-2 border-engblue bg-blue-50 text-xs font-display font-semibold text-navy transition'
+          : 'hs-card text-left p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-display font-medium text-slate-700 transition';
+      });
+      document.getElementById('hs-badge').textContent = `ชิ้นส่วนหมายเลข ${id}`;
+      document.getElementById('hs-title').textContent = d.name;
+      document.getElementById('hs-desc').textContent = d.desc;
+      document.getElementById('hs-mini-svg').innerHTML = d.miniSvg;
+      document.getElementById('hs-mini-note').textContent = d.miniNote;
+    }
+
+    // Build 6 clickable cards
+    document.getElementById('hs-card-list').innerHTML = Object.entries(hsData).map(([k, v]) => `
+      <button data-hs="${k}" class="hs-card text-left p-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-display font-medium text-slate-700 transition">
+        <span class="inline-block w-5 h-5 rounded-full bg-navy text-white text-center leading-5 font-mono text-[10px] mr-1.5">${k}</span>${v.short}
+      </button>
+    `).join('');
+
+    document.querySelectorAll('.hotspot-btn, .hs-card').forEach(el => {
+      el.addEventListener('click', () => selectHotspot(Number(el.dataset.hs)));
+    });
+
+    // Toggle 4-29 vs 4-30
+    const btn429 = document.getElementById('btn-view-429');
+    const btn430 = document.getElementById('btn-view-430');
+    btn429.addEventListener('click', () => {
+      document.getElementById('svg-fig-429').classList.remove('hidden');
+      document.getElementById('svg-fig-430').classList.add('hidden');
+      btn429.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-display font-semibold bg-white text-navy shadow-sm transition';
+      btn430.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-display font-semibold text-slate-600 hover:text-navy transition';
+    });
+    btn430.addEventListener('click', () => {
+      document.getElementById('svg-fig-429').classList.add('hidden');
+      document.getElementById('svg-fig-430').classList.remove('hidden');
+      btn430.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-display font-semibold bg-white text-navy shadow-sm transition';
+      btn429.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-display font-semibold text-slate-600 hover:text-navy transition';
+    });
+
+    // -----------------------------------------------------------------------
+    // MODULE 2: 21m SPUN PILE PRESSING SIMULATOR + UPLIFT PHYSICS
+    // -----------------------------------------------------------------------
+    const pressCanvas = document.getElementById('press-canvas');
+    const pressCtx = pressCanvas.getContext('2d');
+    const graphCanvas = document.getElementById('graph-canvas');
+    const graphCtx = graphCanvas.getContext('2d');
+
+    let pileDepth = 0; // 0..21 m
+    let targetDepth = 0;
+    let autoPress = false;
+    let wTotal = 420; // tons
+    let isUplift = false;
+    let clampClosed = false;
+    let cylinderExt = 0; // 0..1
+    let depthHistory = [{ d: 0, f: 0 }];
+
+    // Realistic Bangkok Subsoil Resistance Curve (0-12m Soft Clay, 12-16m Stiff Clay, 16-22m Dense Sand)
+    function getSoilResistance(d) {
+      if (d <= 0) return 0;
+      if (d <= 12) return 10 + d * 4.5; // 10 -> 64 ton
+      if (d <= 16) return 64 + (d - 12) * 28; // 64 -> 176 ton
+      return 176 + (d - 16) * 44; // 176 -> 396 ton at 21m
+    }
+
+    document.getElementById('cw-slider').addEventListener('input', (e) => {
+      wTotal = parseInt(e.target.value, 10);
+      document.getElementById('cw-val').textContent = `${wTotal} ตัน`;
+      checkUpliftAndTelemetry();
+      drawPressGraph();
+    });
+
+    document.getElementById('btn-stroke').addEventListener('click', () => {
+      autoPress = false;
+      if (pileDepth < 21) targetDepth = Math.min(21, pileDepth + 1.75);
+    });
+
+    document.getElementById('btn-auto-press').addEventListener('click', () => {
+      if (pileDepth >= 21) { resetPressSim(); }
+      autoPress = true;
+      targetDepth = 21;
+    });
+
+    function resetPressSim() {
+      pileDepth = 0;
+      targetDepth = 0;
+      autoPress = false;
+      isUplift = false;
+      clampClosed = false;
+      cylinderExt = 0;
+      depthHistory = [{ d: 0, f: 0 }];
+      document.getElementById('uplift-banner').classList.add('hidden');
+      checkUpliftAndTelemetry();
+      drawPressGraph();
+    }
+    document.getElementById('btn-reset-press').addEventListener('click', resetPressSim);
+
+    function checkUpliftAndTelemetry() {
+      const rSoil = getSoilResistance(pileDepth);
+      isUplift = rSoil > wTotal;
+      const pPress = Math.min(rSoil, wTotal);
+      const rGround = Math.max(0, wTotal - pPress);
+      // Assume 2 cylinders Ø320mm => Area = 2 * pi * 0.16^2 = 0.16085 m2; 1 ton ≈ 9.81 kN
+      const mpa = (pPress * 9.81) / (0.16085 * 1000);
+
+      document.getElementById('tel-depth').textContent = `${pileDepth.toFixed(1)} m`;
+      document.getElementById('tel-force').textContent = `${Math.round(pPress)} ton`;
+      document.getElementById('tel-ground').textContent = `${Math.round(rGround)} ton`;
+      document.getElementById('tel-ground').className = rGround <= 10 ? 'font-mono font-bold text-red-600 text-lg' : 'font-mono font-bold text-emerald-700 text-lg';
+      document.getElementById('tel-mpa').textContent = `${mpa.toFixed(1)} MPa`;
+
+      document.getElementById('uplift-banner').classList.toggle('hidden', !isUplift);
+      const badge = document.getElementById('press-phase-badge');
+      if (isUplift) {
+        badge.textContent = `⚠️ MACHINE UPLIFT ที่ความลึก ${pileDepth.toFixed(1)} ม. (แรงต้าน ${Math.round(rSoil)} ตัน > ถ่วง ${wTotal} ตัน)`;
+        badge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-display';
+      } else if (pileDepth >= 21) {
+        badge.textContent = '✅ กดเสาเข็ม Spun Pile ครบ 21.0 ม. ลงชั้นทรายแน่นสำเร็จ!';
+        badge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-display';
+      } else {
+        badge.textContent = `กำลังกดเสาเข็ม: ลึก ${pileDepth.toFixed(1)} / 21.0 ม. | แรงกด ${Math.round(pPress)} ตัน`;
+        badge.className = 'absolute top-3 left-3 px-3 py-1.5 rounded-lg bg-navy/90 text-white text-xs font-display';
+      }
+    }
+
+    function drawPressScene() {
+      const w = pressCanvas.parentElement.clientWidth;
+      const h = pressCanvas.parentElement.clientHeight;
+      if (!w || !h) return;
+      pressCtx.clearRect(0, 0, w, h);
+
+      const gy = h * 0.36;
+      const soilH = h - gy;
+      const mToPx = soilH / 23; // 23m total visible depth
+      const cx = w * 0.5;
+
+      // Bangkok Soil Stratigraphy
+      const y12 = gy + 12 * mToPx;
+      const y16 = gy + 16 * mToPx;
+      pressCtx.fillStyle = '#CBD5E1'; pressCtx.fillRect(0, gy, w, y12 - gy); // Soft Clay
+      pressCtx.fillStyle = '#D6C7B2'; pressCtx.fillRect(0, y12, w, y16 - y12); // Stiff Clay
+      pressCtx.fillStyle = '#FDE68A'; pressCtx.fillRect(0, y16, w, h - y16); // Dense Sand
+
+      // Stratigraphy Labels
+      pressCtx.font = '600 11px Prompt';
+      pressCtx.fillStyle = '#334155'; pressCtx.fillText('0–12 ม. ดินเหนียวอ่อนกรุงเทพฯ (Soft Clay)', 12, gy + 18);
+      pressCtx.fillStyle = '#78350F'; pressCtx.fillText('12–16 ม. ดินเหนียวแข็ง (Stiff Clay)', 12, y12 + 16);
+      pressCtx.fillStyle = '#92400E'; pressCtx.fillText('16–22 ม. ชั้นทรายแน่น (First Dense Sand)', 12, y16 + 18);
+
+      // Ground Line
+      pressCtx.strokeStyle = '#334155'; pressCtx.lineWidth = 2;
+      pressCtx.beginPath(); pressCtx.moveTo(0, gy); pressCtx.lineTo(w, gy); pressCtx.stroke();
+
+      // Spun Pile (21m length)
+      const pileLenPx = 21 * mToPx;
+      const pileTipY = gy + pileDepth * mToPx;
+      const pileTopY = pileTipY - pileLenPx;
+      pressCtx.fillStyle = '#94A3B8';
+      pressCtx.fillRect(cx - 10, pileTopY, 20, pileLenPx);
+      pressCtx.fillStyle = '#DC2626';
+      pressCtx.fillRect(cx - 10, pileTopY, 20, 6);
+      pressCtx.strokeStyle = '#1E293B'; pressCtx.lineWidth = 1.5;
+      pressCtx.strokeRect(cx - 10, pileTopY, 20, pileLenPx);
+
+      // Smooth Soil Displacement Lines (no shockwaves!)
+      if (pileDepth > 0.5 && !isUplift) {
+        pressCtx.strokeStyle = 'rgba(29, 78, 216, 0.35)';
+        pressCtx.lineWidth = 1.5;
+        for (let i = 1; i <= 3; i++) {
+          pressCtx.beginPath();
+          pressCtx.arc(cx, pileTipY, 12 + i * 8, 0.1 * Math.PI, 0.9 * Math.PI);
+          pressCtx.stroke();
+        }
+      }
+
+      // Draw 420-Ton Hydraulic Static Pile Driver Rig (Tilts/Lifts on Uplift!)
+      pressCtx.save();
+      if (isUplift) {
+        pressCtx.translate(cx, gy);
+        pressCtx.rotate(-0.045);
+        pressCtx.translate(-cx, -gy - 12);
+      }
+
+      // Base Skids
+      pressCtx.fillStyle = '#334155';
+      pressCtx.fillRect(cx - 115, gy - 14, 230, 14);
+      // Blue Chassis
+      pressCtx.fillStyle = '#1D4ED8';
+      pressCtx.fillRect(cx - 95, gy - 58, 190, 44);
+      // Counterweight Blocks (proportional to wTotal)
+      const blocks = Math.max(1, Math.round((wTotal - 100) / 40));
+      pressCtx.fillStyle = '#1E293B';
+      for (let b = 0; b < Math.min(4, Math.ceil(blocks / 2)); b++) {
+        pressCtx.fillRect(cx - 105, gy - 32 - b * 12, 34, 10);
+        pressCtx.fillRect(cx + 71, gy - 32 - b * 12, 34, 10);
+      }
+      // Pressing Cylinders
+      pressCtx.fillStyle = '#2563EB';
+      pressCtx.fillRect(cx - 28, gy - 112, 12, 60);
+      pressCtx.fillRect(cx + 16, gy - 112, 12, 60);
+      // Clamping Box moving with cylinderExt
+      const clampY = gy - 82 + cylinderExt * 26;
+      pressCtx.fillStyle = clampClosed ? '#F59E0B' : '#94A3B8';
+      pressCtx.fillRect(cx - 24, clampY, 48, 20);
+      pressCtx.strokeStyle = '#0F172A';
+      pressCtx.strokeRect(cx - 24, clampY, 48, 20);
+
+      pressCtx.fillStyle = '#FFFFFF';
+      pressCtx.font = 'bold 10px JetBrains Mono';
+      pressCtx.textAlign = 'center';
+      pressCtx.fillText(`${wTotal}T`, cx, gy - 26);
+      pressCtx.textAlign = 'left';
+      pressCtx.restore();
+    }
+
+    function drawPressGraph() {
+      const w = graphCanvas.parentElement.clientWidth;
+      const h = graphCanvas.parentElement.clientHeight;
+      if (!w || !h) return;
+      graphCtx.clearRect(0, 0, w, h);
+
+      const ox = 42, oy = 18, gw = w - 58, gh = h - 38;
+      // Axes
+      graphCtx.strokeStyle = '#334155'; graphCtx.lineWidth = 1.5;
+      graphCtx.beginPath(); graphCtx.moveTo(ox, oy); graphCtx.lineTo(ox, oy + gh); graphCtx.lineTo(ox + gw, oy + gh); graphCtx.stroke();
+
+      // W_total Limit Line
+      const lx = ox + (wTotal / 450) * gw;
+      graphCtx.strokeStyle = '#DC2626'; graphCtx.setLineDash([4, 3]); graphCtx.lineWidth = 1.5;
+      graphCtx.beginPath(); graphCtx.moveTo(lx, oy); graphCtx.lineTo(lx, oy + gh); graphCtx.stroke();
+      graphCtx.setLineDash([]);
+      graphCtx.fillStyle = '#DC2626'; graphCtx.font = 'bold 9px JetBrains Mono';
+      graphCtx.fillText(`W=${wTotal}T`, Math.min(w - 48, lx + 3), oy + 10);
+
+      // Plotted Curve
+      graphCtx.strokeStyle = '#1D4ED8'; graphCtx.lineWidth = 2.5;
+      graphCtx.beginPath();
+      depthHistory.forEach((pt, idx) => {
+        const px = ox + (pt.f / 450) * gw;
+        const py = oy + (pt.d / 22) * gh;
+        if (idx === 0) graphCtx.moveTo(px, py); else graphCtx.lineTo(px, py);
+      });
+      graphCtx.stroke();
+
+      graphCtx.fillStyle = '#475569'; graphCtx.font = '10px Prompt';
+      graphCtx.fillText('แรงกด (ตัน)', ox + gw / 2 - 22, h - 4);
+      graphCtx.fillText('0ม.', 18, oy + 6);
+      graphCtx.fillText('21ม.', 14, oy + gh);
+    }
+
+    // -----------------------------------------------------------------------
+    // MODULE 3: STEP-WALKING MECHANISM ANIMATION
+    // -----------------------------------------------------------------------
+    const walkCanvas = document.getElementById('walk-canvas');
+    const walkCtx = walkCanvas.getContext('2d');
+    let walkStep = 1;
+    let autoWalk = false;
+    let walkTimer = null;
+    let bodyX = 0; // offset
+
+    const walkDescs = [
+      '',
+      '<strong class="text-navy font-display block mb-1">ขั้นที่ 1: ยกฐานเรือสั้น (Short Boat) ขึ้นจากพื้น</strong> น้ำหนักเครื่องจักร 420 ตันทั้งหมดถ่ายลงสู่ <strong>ฐานเรือยาว (Long Boat)</strong> เพื่อยึดตัวเครื่องให้นิ่งกับพื้นดิน',
+      '<strong class="text-navy font-display block mb-1">ขั้นที่ 2: ดันฐานเรือสั้นไปข้างหน้า</strong> กระบอกไฮโดรลิกส์แนวนอนดันฐานเรือสั้นที่ลอยอยู่ให้เลื่อนไปข้างหน้า ~1.5 เมตร',
+      '<strong class="text-navy font-display block mb-1">ขั้นที่ 3: วางฐานเรือสั้นและยกฐานเรือยาวขึ้น</strong> ถ่ายน้ำหนัก 420 ตันลงสู่ฐานเรือสั้น แล้วใช้กระบอกแนวดิ่งยกฐานเรือยาวให้ลอยพ้นดิน',
+      '<strong class="text-navy font-display block mb-1">ขั้นที่ 4: เลื่อนตัวเครื่อง 420 ตันตามไปข้างหน้า</strong> กระบอกแนวนอนดึง/ดันตัวเครื่องพร้อมฐานเรือยาวให้เลื่อนตามฐานเรือสั้นไปข้างหน้าครบ 1 ก้าว!'
+    ];
+
+    function setWalkStep(s) {
+      walkStep = s;
+      document.querySelectorAll('.walk-btn').forEach(b => {
+        b.className = Number(b.dataset.wstep) === walkStep
+          ? 'walk-btn px-3 py-1.5 rounded-xl text-xs font-display font-semibold bg-engblue text-white'
+          : 'walk-btn px-3 py-1.5 rounded-xl text-xs font-display font-semibold bg-white border border-slate-300 text-slate-700';
+      });
+      document.getElementById('walk-desc').innerHTML = walkDescs[walkStep];
+      drawWalkScene();
+    }
+
+    document.querySelectorAll('.walk-btn').forEach(b => b.addEventListener('click', () => setWalkStep(Number(b.dataset.wstep))));
+    document.getElementById('btn-auto-walk').addEventListener('click', (e) => {
+      autoWalk = !autoWalk;
+      e.target.textContent = autoWalk ? '⏸ หยุดเดิน' : '▶ เล่นต่อเนื่อง (Auto Walk)';
+      if (autoWalk) {
+        walkTimer = setInterval(() => {
+          const next = walkStep < 4 ? walkStep + 1 : 1;
+          if (next === 1) bodyX = (bodyX + 40) % 160;
+          setWalkStep(next);
+        }, 1400);
+      } else {
+        clearInterval(walkTimer);
+      }
+    });
+
+    function drawWalkScene() {
+      const w = walkCanvas.parentElement.clientWidth;
+      const h = walkCanvas.parentElement.clientHeight;
+      if (!w || !h) return;
+      walkCtx.clearRect(0, 0, w, h);
+
+      const gy = h * 0.72;
+      const baseX = 110 + bodyX;
+
+      // Ground
+      walkCtx.fillStyle = '#D6C7B2'; walkCtx.fillRect(0, gy, w, h - gy);
+      walkCtx.strokeStyle = '#78350F'; walkCtx.lineWidth = 2;
+      walkCtx.beginPath(); walkCtx.moveTo(0, gy); walkCtx.lineTo(w, gy); walkCtx.stroke();
+
+      // Positions based on walkStep
+      const shortLift = (walkStep === 1 || walkStep === 2) ? 16 : 0;
+      const shortX = (walkStep >= 2) ? baseX + 55 : baseX + 15;
+      const longLift = (walkStep === 3 || walkStep === 4) ? 14 : 0;
+      const longX = (walkStep === 4) ? baseX + 40 : baseX;
+
+      // Main 420T Body
+      walkCtx.fillStyle = '#1D4ED8';
+      walkCtx.fillRect(longX + 10, gy - 110 - longLift, 160, 62);
+      walkCtx.fillStyle = '#FFFFFF';
+      walkCtx.font = 'bold 13px JetBrains Mono';
+      walkCtx.fillText('420 TON RIG', longX + 44, gy - 75 - longLift);
+
+      // Long Boat (ฐานเรือยาว)
+      walkCtx.fillStyle = '#334155';
+      walkCtx.fillRect(longX, gy - 20 - longLift, 180, 20);
+      walkCtx.fillStyle = '#F8FAFC'; walkCtx.font = 'bold 10px Prompt';
+      walkCtx.fillText('ฐานเรือยาว (Long Boat)', longX + 35, gy - 6 - longLift);
+
+      // Short Boat (ฐานเรือสั้น)
+      walkCtx.fillStyle = '#F59E0B';
+      walkCtx.fillRect(shortX + 20, gy - 36 - shortLift, 100, 16);
+      walkCtx.fillStyle = '#0F172A'; walkCtx.font = 'bold 10px Prompt';
+      walkCtx.fillText('ฐานเรือสั้น', shortX + 46, gy - 24 - shortLift);
+
+      // Reaction Force Arrows (Where 420T rests)
+      walkCtx.strokeStyle = '#DC2626'; walkCtx.lineWidth = 3;
+      const arrowX = (walkStep <= 2) ? longX + 90 : shortX + 70;
+      walkCtx.beginPath(); walkCtx.moveTo(arrowX, gy + 38); walkCtx.lineTo(arrowX, gy + 4); walkCtx.stroke();
+      walkCtx.fillStyle = '#DC2626'; walkCtx.font = 'bold 11px Prompt';
+      walkCtx.fillText(walkStep <= 2 ? '▲ รับน้ำหนัก 420 ตันที่ฐานเรือยาว' : '▲ รับน้ำหนัก 420 ตันที่ฐานเรือสั้น', arrowX - 85, gy + 56);
+    }
+
+    // -----------------------------------------------------------------------
+    // MODULE 4A: VIBRATION COMPARISON & DUAL-CHANNEL SEISMOGRAPH
+    // -----------------------------------------------------------------------
+    const vibCanvas = document.getElementById('vib-canvas');
+    const vibCtx = vibCanvas.getContext('2d');
+    const seismoCanvas = document.getElementById('seismo-canvas');
+    const seismoCtx = seismoCanvas.getContext('2d');
+
+    let vibPlaying = true;
+    let vibT = 0;
+    let seismoHammer = new Array(120).fill(0);
+    let seismoStatic = new Array(120).fill(0);
+
+    document.getElementById('btn-vib-toggle').addEventListener('click', (e) => {
+      vibPlaying = !vibPlaying;
+      e.target.textContent = vibPlaying ? '⏸ หยุดชั่วคราว' : '▶ เล่นต่อ';
+    });
+
+    function drawVibrationLab() {
+      const w = vibCanvas.parentElement.clientWidth;
+      const h = vibCanvas.parentElement.clientHeight;
+      if (!w || !h) return;
+      vibCtx.clearRect(0, 0, w, h);
+
+      const mid = w / 2;
+      const gy = h * 0.62;
+
+      // Ground
+      vibCtx.fillStyle = '#CBD5E1'; vibCtx.fillRect(0, gy, w, h - gy);
+      vibCtx.strokeStyle = '#334155'; vibCtx.lineWidth = 2;
+      vibCtx.beginPath(); vibCtx.moveTo(0, gy); vibCtx.lineTo(w, gy); vibCtx.stroke();
+      // Center divider
+      vibCtx.strokeStyle = '#94A3B8'; vibCtx.setLineDash([6, 4]);
+      vibCtx.beginPath(); vibCtx.moveTo(mid, 0); vibCtx.lineTo(mid, h); vibCtx.stroke();
+      vibCtx.setLineDash([]);
+
+      // LEFT: Drop Hammer
+      const cycle = (vibT % 60) / 60;
+      const impact = cycle > 0.85;
+      const shake = impact ? Math.sin(vibT * 2.5) * 4 : 0;
+
+      // Neighboring Building (Left - Shaking!)
+      vibCtx.fillStyle = '#E2E8F0'; vibCtx.strokeStyle = '#334155'; vibCtx.lineWidth = 1.5;
+      vibCtx.fillRect(24 + shake, gy - 110, 68, 110);
+      vibCtx.strokeRect(24 + shake, gy - 110, 68, 110);
+      vibCtx.fillStyle = '#DC2626'; vibCtx.font = 'bold 10px Prompt';
+      vibCtx.fillText('โรงพยาบาล', 32 + shake, gy - 116);
+
+      // Hammer & Pile (Left)
+      const lx = mid * 0.68;
+      vibCtx.fillStyle = '#64748B'; vibCtx.fillRect(lx - 8, gy - 25, 16, 100);
+      const ramY = gy - 45 - (cycle < 0.85 ? (cycle / 0.85) * 65 : 0);
+      vibCtx.fillStyle = '#B45309'; vibCtx.fillRect(lx - 16, ramY, 32, 22);
+
+      // Seismic Waves (Red expanding)
+      const waveR = ((vibT % 60) / 60) * 140;
+      vibCtx.strokeStyle = `rgba(220, 38, 38, ${Math.max(0, 0.8 - waveR / 140)})`;
+      vibCtx.lineWidth = 2.5;
+      vibCtx.beginPath(); vibCtx.arc(lx, gy + 15, waveR, 0, Math.PI * 2); vibCtx.stroke();
+
+      vibCtx.fillStyle = '#B91C1C'; vibCtx.font = 'bold 12px Prompt';
+      vibCtx.fillText('ตอกเสาเข็ม (Drop Hammer) • ~105 dB', 16, 22);
+
+      // RIGHT: Hydraulic Static Pile Driver
+      const rx = mid + mid * 0.65;
+      // Neighboring Building (Right - Completely Still)
+      vibCtx.fillStyle = '#E2E8F0'; vibCtx.strokeStyle = '#059669'; vibCtx.lineWidth = 1.5;
+      vibCtx.fillRect(mid + 24, gy - 110, 68, 110);
+      vibCtx.strokeRect(mid + 24, gy - 110, 68, 110);
+      vibCtx.fillStyle = '#047857'; vibCtx.font = 'bold 10px Prompt';
+      vibCtx.fillText('โรงพยาบาล (นิ่งสนิท)', mid + 14, gy - 116);
+
+      // Static Rig & Pile (Right)
+      vibCtx.fillStyle = '#94A3B8'; vibCtx.fillRect(rx - 8, gy - 40, 16, 115);
+      vibCtx.fillStyle = '#1D4ED8'; vibCtx.fillRect(rx - 42, gy - 48, 84, 34);
+      vibCtx.fillStyle = '#334155'; vibCtx.fillRect(rx - 50, gy - 14, 100, 14);
+
+      vibCtx.fillStyle = '#047857'; vibCtx.font = 'bold 12px Prompt';
+      vibCtx.fillText('กดไฮโดรลิกส์ (Static Driver) • ~65 dB', mid + 16, 22);
+
+      // Update Seismograph Buffers
+      if (vibPlaying) {
+        const hVal = impact ? (5.5 + Math.random() * 3.5) * Math.sin(vibT * 3) : (Math.random() - 0.5) * 0.6;
+        const sVal = (Math.random() - 0.5) * 0.35;
+        seismoHammer.push(hVal); seismoHammer.shift();
+        seismoStatic.push(sVal); seismoStatic.shift();
+      }
+
+      // Draw Dual-Channel Seismograph
+      const sw = seismoCanvas.parentElement.clientWidth;
+      const sh = seismoCanvas.parentElement.clientHeight;
+      if (!sw || !sh) return;
+      seismoCtx.clearRect(0, 0, sw, sh);
+
+      const midY = sh / 2;
+      // Safety Threshold Lines (±3.0 mm/s)
+      const thOff = (3.0 / 10) * (sh / 2);
+      seismoCtx.strokeStyle = '#EF4444'; seismoCtx.setLineDash([5, 4]); seismoCtx.lineWidth = 1;
+      seismoCtx.beginPath();
+      seismoCtx.moveTo(0, midY - thOff); seismoCtx.lineTo(sw, midY - thOff);
+      seismoCtx.moveTo(0, midY + thOff); seismoCtx.lineTo(sw, midY + thOff);
+      seismoCtx.stroke();
+      seismoCtx.setLineDash([]);
+
+      // Plot Hammer Channel (Amber/Red)
+      seismoCtx.strokeStyle = '#F59E0B'; seismoCtx.lineWidth = 2;
+      seismoCtx.beginPath();
+      seismoHammer.forEach((v, i) => {
+        const px = (i / (seismoHammer.length - 1)) * sw;
+        const py = midY - (v / 10) * (sh / 2);
+        if (i === 0) seismoCtx.moveTo(px, py); else seismoCtx.lineTo(px, py);
+      });
+      seismoCtx.stroke();
+
+      // Plot Static Channel (Emerald)
+      seismoCtx.strokeStyle = '#10B981'; seismoCtx.lineWidth = 2;
+      seismoCtx.beginPath();
+      seismoStatic.forEach((v, i) => {
+        const px = (i / (seismoStatic.length - 1)) * sw;
+        const py = midY - (v / 10) * (sh / 2);
+        if (i === 0) seismoCtx.moveTo(px, py); else seismoCtx.lineTo(px, py);
+      });
+      seismoCtx.stroke();
+
+      seismoCtx.font = 'bold 10px JetBrains Mono';
+      seismoCtx.fillStyle = '#F59E0B'; seismoCtx.fillText('— Drop Hammer (Peak PPV ≈ 7.5 mm/s)', 10, 16);
+      seismoCtx.fillStyle = '#10B981'; seismoCtx.fillText('— Static Driver (Peak PPV < 0.5 mm/s)', 10, sh - 8);
+    }
+
+    // -----------------------------------------------------------------------
+    // MODULE 4B: LIVE INTERACTIVE EXAMPLES (KATEX)
+    // -----------------------------------------------------------------------
+    function calcEx1() {
+      const wm = parseFloat(document.getElementById('ex1-wm').value);
+      const n = parseInt(document.getElementById('ex1-n').value, 10);
+      const dmm = parseFloat(document.getElementById('ex1-d').value);
+      document.getElementById('ex1-wm-val').textContent = `${wm} ตัน`;
+      document.getElementById('ex1-n-val').textContent = `${n} แท่ง`;
+      document.getElementById('ex1-d-val').textContent = `${dmm} มม.`;
+
+      const wTot = wm + n * 35;
+      const d = dmm / 1000;
+      const area = 2 * Math.PI * (d * d) / 4;
+      const pMpa = (wTot * 9.81) / (area * 1000);
+
+      const out = document.getElementById('ex1-out');
+      out.innerHTML = `
+        <div><strong>1) น้ำหนักปฏิกิริยารวมและแรงกดสูงสุด ($P_{\\max}$):</strong>
+          $$W_{\\text{total}} = ${wm} + (${n} \\times 35) = \\mathbf{${wTot}\\text{ ตัน}} \\implies P_{\\max} = \\mathbf{${wTot}\\text{ ตัน}}$$
+        </div>
+        <div><strong>2) ความดันน้ำมันไฮโดรลิกส์ที่ต้องใช้ ($N_{\\text{cyl}} = 2, \\; d = ${d.toFixed(2)}\\text{ m}$):</strong>
+          $$A_{\\text{total}} = 2 \\times \\frac{\\pi(${d.toFixed(2)})^2}{4} = ${area.toFixed(4)}\\text{ m}^2 \\implies p = \\frac{${wTot}\\times 9.81}{${area.toFixed(4)}\\times 1000} = \\mathbf{${pMpa.toFixed(1)}\\text{ MPa}}$$
+        </div>`;
+      renderMathIn(out);
+    }
+
+    function calcEx2() {
+      const w = parseFloat(document.getElementById('ex2-w').value);
+      const a = parseFloat(document.getElementById('ex2-a').value);
+      const qAllow = parseFloat(document.getElementById('ex2-q').value);
+      document.getElementById('ex2-w-val').textContent = `${w} ตัน`;
+      document.getElementById('ex2-a-val').textContent = `${a} ม²`;
+      document.getElementById('ex2-q-val').textContent = `${qAllow.toFixed(1)} t/m²`;
+
+      const qGround = w / a;
+      const pass = qGround <= qAllow;
+
+      const out = document.getElementById('ex2-out');
+      out.innerHTML = `
+        <div><strong>แรงดันสัมผัสใต้ฐานเรือเหล็ก ($q_{\\text{ground}}$):</strong>
+          $$q_{\\text{ground}} = \\frac{W_{\\text{total}}}{A_{\\text{base}}} = \\frac{${w}}{${a}} = \\mathbf{${qGround.toFixed(2)}\\text{ t/m}^2}$$
+        </div>
+        <div class="p-3 rounded-xl font-medium ${pass ? 'bg-emerald-100 text-emerald-900' : 'bg-red-100 text-red-900'}">
+          ${pass
+            ? `✅ PASS (ปลอดภัย): $q_{\\text{ground}} = ${qGround.toFixed(2)} \\le q_{\\text{allow}} = ${qAllow.toFixed(1)}\\text{ t/m}^2$ เครื่องจักรตั้งได้อย่างมั่นคง`
+            : `❌ FAIL (เสี่ยงเครื่องจม!): $q_{\\text{ground}} = ${qGround.toFixed(2)} > q_{\\text{allow}} = ${qAllow.toFixed(1)}\\text{ t/m}^2$ ต้องปูแผ่นเหล็ก (Steel Plate) เพื่อเพิ่มพื้นที่กระจายแรง!`}
+        </div>`;
+      renderMathIn(out);
+    }
+
+    ['ex1-wm', 'ex1-n', 'ex1-d'].forEach(id => document.getElementById(id).addEventListener('input', calcEx1));
+    ['ex2-w', 'ex2-a', 'ex2-q'].forEach(id => document.getElementById(id).addEventListener('input', calcEx2));
+
+    // -----------------------------------------------------------------------
+    // MODULE 5: 4-QUESTION FIELD ENGINEERING QUIZ
+    // -----------------------------------------------------------------------
+    const quizData = [
+      {
+        q: '1. เครื่องจักรติดตั้งเสาเข็มระบบกด (Hydraulic Static Pile Driver) ที่มีน้ำหนักตัวเครื่องและ Counterweight รวมกัน 420 ตัน (รูปที่ 4-30) จะสามารถออกแรงกดเสาเข็มได้สูงสุดเท่าใด?',
+        opts: ['210 ตัน (ครึ่งหนึ่งของน้ำหนักเครื่อง)', '420 ตัน (เท่ากับน้ำหนักปฏิกิริยารวมของเครื่อง)', '840 ตัน (สองเท่าของน้ำหนักเครื่อง)', 'ไม่จำกัด ขึ้นอยู่กับกำลังเครื่องยนต์ดีเซลเท่านั้น'],
+        ans: 1,
+        exp: 'แรงกดเสาเข็มสูงสุดถูกจำกัดด้วยน้ำหนักปฏิกิริยาของตัวเครื่องจักรและ Counterweight รวมกัน ($P_{\\max} \\le W_{\\text{total}} = 420$ ตัน) อ้างอิงเนื้อหาหน้า 122 และรูปที่ 4-30'
+      },
+      {
+        q: '2. ขณะกดเสาเข็ม Spun Pile ลงไปจนปลายเสาเข็มสัมผัสชั้นทรายแน่น หากวางแท่ง Counterweight ไว้น้อยเกินไปจะเกิดเหตุการณ์ใดขึ้น?',
+        opts: ['เสาเข็มจะจมลงเร็วกว่าปกติ', 'เครื่องจักรจะถูกแรงต้านดินดันให้ลอยตัวขึ้น (Machine Uplift) กดลงต่อไม่ได้', 'กระบอกไฮโดรลิกส์จะเปลี่ยนเป็นระบบตอกอัตโนมัติ', 'เสาเข็มจะหมุนเป็นเกลียวลงไปในดิน'],
+        ans: 1,
+        exp: 'เมื่อแรงต้านดิน $R_{\\text{soil}} > W_{\\text{total}}$ แรงปฏิกิริยาจะดันตัวเครื่องให้ลอยขึ้นจากพื้น (Uplift) จึงไม่สามารถกดเสาเข็มลงต่อได้จนกว่าจะเพิ่ม Counterweight'
+      },
+      {
+        q: '3. โครงการต้องการติดตั้งเสาเข็ม Spun Pile สำเร็จรูปยาว 21 ม. ในชั้นดินกรุงเทพฯ ติดกับอาคารโรงพยาบาลที่เปิดใช้งานอยู่ วิธีใดเหมาะสมที่สุด?',
+        opts: ['ปั้นจั่นโครงเหล็ก (Drop Hammer)', 'เครื่องตอกระบบดีเซล (Diesel Hammer)', 'เครื่องกดเสาเข็ม Hydraulic Static Pile Driver', 'ใช้รถแบ็คโฮกดลงไปตรงๆ'],
+        ans: 2,
+        exp: 'Hydraulic Static Pile Driver ใช้แรงกดสถิตอย่างต่อเนื่อง จึงไม่ก่อให้เกิดแรงสั่นสะเทือนและเสียงดังจากการตอก ลดผลกระทบต่ออาคารโรงพยาบาลข้างเคียงได้ดีเยี่ยม (หน้า 122)'
+      },
+      {
+        q: '4. อุปกรณ์ใดในรูปที่ 4-29 ทำหน้าที่โอบรัดตัวเสาเข็มเพื่อถ่ายแรงกดจากกระบอกไฮโดรลิกส์ลงสู่เสาเข็มโดยไม่ทำให้หัวเสาเข็มแตก?',
+        opts: ['Pile Clamping Box (กล่องจับยึดเสาเข็ม)', 'Counterweight (แท่งเหล็กถ่วงน้ำหนัก)', 'Walking Cylinders (กระบอกเลื่อนตำแหน่ง)', 'Steel Helmet (หมวกครอบหัวเสาเข็ม)'],
+        ans: 0,
+        exp: 'Pile Clamping Box (รูปที่ 4-29) ทำหน้าที่หนีบจับลำตัวเสาเข็มด้วยแรงเสียดทานสูงแล้วรับแรงกดจากแม่แรงไฮโดรลิกส์ลงสู่เสาเข็ม'
+      }
+    ];
+
+    let qAnswered = new Set(), qScore = 0;
+    function renderQuiz() {
+      qAnswered.clear();
+      qScore = 0;
+      document.getElementById('q-score').textContent = '0';
+      const c = document.getElementById('quiz-container');
+      c.innerHTML = quizData.map((item, idx) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="font-display font-bold text-navy text-sm sm:text-base mb-3">${item.q}</div>
+            <div class="space-y-2">
+              ${item.opts.map((o, oi) => `<button data-q="${idx}" data-o="${oi}" class="q-opt w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm hover:bg-blue-50 transition">${o}</button>`).join('')}
+            </div>
+          </div>
+          <div id="q-fb-${idx}" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.q-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+          if (qAnswered.has(qi)) return;
+          qAnswered.add(qi);
+          const item = quizData[qi];
+          const fb = document.getElementById(`q-fb-${qi}`);
+          fb.classList.remove('hidden');
+          document.querySelectorAll(`.q-opt[data-q="${qi}"]`).forEach(b => {
+            const bi = Number(b.dataset.o);
+            if (bi === item.ans) b.classList.add('bg-emerald-50', 'border-emerald-500', 'font-semibold');
+            else if (bi === oi) b.classList.add('bg-red-50', 'border-red-400');
+          });
+          if (oi === item.ans) {
+            qScore++;
+            document.getElementById('q-score').textContent = qScore;
+            fb.className = 'p-3 rounded-xl text-xs leading-relaxed bg-emerald-50 border border-emerald-200 text-emerald-900';
+            fb.innerHTML = '✅ ถูกต้อง! ' + item.exp;
+          } else {
+            fb.className = 'p-3 rounded-xl text-xs leading-relaxed bg-red-50 border border-red-200 text-red-900';
+            fb.innerHTML = '❌ ยังไม่ถูกต้อง — ' + item.exp;
+          }
+          renderMathIn(fb);
+        });
+      });
+    }
+    document.getElementById('btn-reset-quiz').addEventListener('click', renderQuiz);
+
+    // -----------------------------------------------------------------------
+    // MAIN ANIMATION LOOP
+    // -----------------------------------------------------------------------
+    function animate() {
+      // Module 2 Pressing Update
+      if (activeTab === 'tab-2') {
+        if (pileDepth < targetDepth && !isUplift) {
+          clampClosed = true;
+          pileDepth = Math.min(targetDepth, pileDepth + 0.055);
+          cylinderExt = (pileDepth % 1.75) / 1.75;
+          const rSoil = getSoilResistance(pileDepth);
+          depthHistory.push({ d: pileDepth, f: Math.min(rSoil, wTotal) });
+          if (depthHistory.length > 250) depthHistory.shift();
+          checkUpliftAndTelemetry();
+          drawPressGraph();
+        } else {
+          clampClosed = false;
+          if (cylinderExt > 0) cylinderExt = Math.max(0, cylinderExt - 0.05);
+        }
+        drawPressScene();
+      }
+
+      // Module 4 Vibration Update
+      if (activeTab === 'tab-4') {
+        if (vibPlaying) vibT++;
+        drawVibrationLab();
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('load', () => {
+      renderMathIn(document.body);
+      selectHotspot(1);
+      checkUpliftAndTelemetry();
+      calcEx1();
+      calcEx2();
+      renderQuiz();
+      requestAnimationFrame(animate);
+    });
+
+    window.addEventListener('resize', () => {
+      if (activeTab === 'tab-2') {
+        resizeCanvas(pressCanvas, pressCtx);
+        resizeCanvas(graphCanvas, graphCtx);
+        drawPressGraph();
+      } else if (activeTab === 'tab-3') {
+        resizeCanvas(walkCanvas, walkCtx);
+        drawWalkScene();
+      } else if (activeTab === 'tab-4') {
+        resizeCanvas(vibCanvas, vibCtx);
+        resizeCanvas(seismoCanvas, seismoCtx);
+      }
+    });
+  </script>
+</body>
+</html>

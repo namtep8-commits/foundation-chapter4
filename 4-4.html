@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บทที่ 4.4 กลไกการรับน้ำหนักของเสาเข็มที่รับแรงในแนวแกน | วิศวกรรมฐานราก</title>
+
+  <!-- Google Fonts: Prompt, Sarabun, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            engnavy: '#1e3a8a',
+            engamber: '#d97706',
+            enggreen: '#059669',
+            engred: '#dc2626',
+            slatebg: '#f8fafc',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    .blueprint-bg {
+      background-color: #f8fafc;
+      background-image:
+        linear-gradient(to right, rgba(30, 58, 138, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 58, 138, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Projector Mode for Classroom Teaching */
+    body.projector-mode {
+      font-size: 1.15rem;
+      background-color: #ffffff;
+    }
+    body.projector-mode .katex {
+      font-size: 1.24em;
+    }
+    body.projector-mode .text-slate-600 {
+      color: #1e293b !important;
+    }
+
+    input[type="range"] {
+      accent-color: #1e3a8a;
+    }
+
+    /* Interactive Equation Token */
+    .eq-token {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.15rem 0.4rem;
+      margin: 0 0.08rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.18s ease;
+    }
+    .eq-token:hover,
+    .eq-token.active-token {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+
+    /* SVG highlight pulse */
+    .svg-zone {
+      transition: opacity 0.25s ease, stroke-width 0.25s ease;
+    }
+    .svg-zone.zone-active {
+      opacity: 1 !important;
+      filter: drop-shadow(0 0 6px rgba(30, 58, 138, 0.45));
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="blueprint-bg text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-engnavy">
+
+  <!-- ===================================================================== -->
+  <!-- STICKY HEADER & 5-TAB NAVIGATION                                      -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="w-10 h-10 rounded-xl bg-engnavy text-white flex items-center justify-center font-display font-bold text-lg shadow-sm">
+            4.4
+          </div>
+          <div class="leading-tight">
+            <div class="font-display font-bold text-slate-900 text-sm sm:text-base">กลไกการรับน้ำหนักของเสาเข็มที่รับแรงในแนวแกน</div>
+            <div class="text-xs text-slate-500 hidden sm:block">วิศวกรรมฐานราก • ผศ.ดร.พรพจน์ ตันเส็ง (หน้า 124–125 • รูปที่ 4-31, 4-32, 4-33)</div>
+          </div>
+        </div>
+
+        <!-- Projector Mode Button -->
+        <button id="btn-projector" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold border border-slate-300 bg-slate-50 hover:bg-engnavy hover:text-white hover:border-engnavy transition flex items-center gap-1.5 shadow-sm">
+          <span>📽️</span>
+          <span>โหมดโปรเจกเตอร์</span>
+        </button>
+      </div>
+
+      <!-- 5 Main Navigation Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto pb-3 pt-1" id="main-tabs">
+        <button data-tab="tab-1" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-engnavy text-white shadow-sm transition">
+          1. 4 แนวคิดการวิบัติ (รูป 4-31)
+        </button>
+        <button data-tab="tab-2" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-engnavy transition">
+          2. Terzaghi vs Meyerhof (รูป 4-32, 4-33)
+        </button>
+        <button data-tab="tab-3" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-engnavy transition">
+          3. เจาะลึกสมการ Bearing Capacity
+        </button>
+        <button data-tab="tab-4" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-engnavy transition">
+          4. ตัวอย่างการคำนวณสด
+        </button>
+        <button data-tab="tab-5" class="nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-engnavy transition">
+          5. แบบทดสอบความเข้าใจ (5 ข้อ)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: 4 แนวคิดกลไกการวิบัติใต้ปลายเข็ม (รูปที่ 4-31 — Vesic 1967)  -->
+    <!-- =================================================================== -->
+    <section id="tab-1" class="tab-panel space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-engnavy font-bold">Tab 01 • อ้างอิงรูปที่ 4-31 (Vesic 1967 / Lambe &amp; Whitman 1969)</span>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">4 แนวคิดรูปแบบกลไกการวิบัติของดินใต้ปลายเสาเข็ม</h1>
+          <p class="text-slate-600 mt-1 text-sm sm:text-base">เสาเข็มมีพฤติกรรมคล้ายฐานรากตื้นที่วางอยู่ในระดับลึกมาก เลือกดูทีละแนวคิดหรือเปรียบเทียบพร้อมกัน 4 ช่อง และปรับมุมเสียดทานภายใน ($\phi$) เพื่อดูการเปลี่ยนรูปร่างระนาบวิบัติ</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="t1-play" class="px-4 py-2 rounded-xl bg-engnavy hover:bg-blue-900 text-white font-display font-semibold text-xs sm:text-sm shadow-sm transition">
+            ⏸ หยุดแอนิเมชัน
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Selector Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button data-vmode="all" class="vmode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-engnavy text-white shadow-sm transition">
+              🔲 เปรียบเทียบ 4 แนวคิดพร้อมกัน
+            </button>
+            <button data-vmode="1" class="vmode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 transition">
+              1. Prandtl / Terzaghi
+            </button>
+            <button data-vmode="2" class="vmode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 transition">
+              2. DeBeer / Meyerhof
+            </button>
+            <button data-vmode="3" class="vmode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 transition">
+              3. Berezantsev / Vesic
+            </button>
+            <button data-vmode="4" class="vmode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 transition">
+              4. Bishop / Skempton (Cavity)
+            </button>
+          </div>
+
+          <!-- Friction Angle Slider -->
+          <div class="flex items-center gap-3 bg-slate-50 px-4 py-2 rounded-xl border border-slate-200">
+            <label for="t1-phi" class="text-xs sm:text-sm font-display font-semibold text-slate-800 whitespace-nowrap">มุมเสียดทานดิน ($\phi$):</label>
+            <input id="t1-phi" type="range" min="0" max="42" step="1" value="30" class="w-28 sm:w-36" />
+            <span id="t1-phi-val" class="font-mono font-bold text-engnavy text-sm w-10 text-right">30°</span>
+          </div>
+        </div>
+
+        <!-- Large Canvas + Explanation Grid -->
+        <div class="grid lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8">
+            <div class="w-full h-[460px] sm:h-[500px] rounded-xl border border-slate-300 bg-slate-50 overflow-hidden relative shadow-inner">
+              <canvas id="vesic-canvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+
+          <!-- Engineering Explanation Panel -->
+          <div class="lg:col-span-4 space-y-3" id="t1-info-panel">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: TERZAGHI (รูปที่ 4-32) VS MEYERHOF (รูปที่ 4-33)              -->
+    <!-- =================================================================== -->
+    <section id="tab-2" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-engnavy font-bold">Tab 02 • เปรียบเทียบ รูปที่ 4-32 และ รูปที่ 4-33 (หน้า 125)</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Terzaghi vs. Meyerhof: จากฐานรากตื้นสู่ฐานรากลึก</h2>
+          <p class="text-slate-600 mt-1 text-sm sm:text-base">เลื่อนสไลเดอร์ $D_f/B$ เพื่อสังเกตการเปลี่ยนผ่านของระนาบวิบัติและโซนวิกฤต $\approx 3.5B$ ของ Meyerhof</p>
+        </div>
+
+        <!-- Quick Presets -->
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-preset-shallow" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-display font-semibold text-xs sm:text-sm transition">
+            🏠 ฐานรากตื้น (a): $D_f/B = 0.8$
+          </button>
+          <button id="btn-preset-deep" class="px-3.5 py-2 rounded-xl bg-engnavy hover:bg-blue-900 text-white font-display font-semibold text-xs sm:text-sm shadow-sm transition">
+            🏗️ ฐานรากลึก/เสาเข็ม (b): $D_f/B = 6.0$
+          </button>
+        </div>
+      </div>
+
+      <!-- Controls Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 grid md:grid-cols-2 gap-4 items-center">
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs sm:text-sm font-display font-semibold">
+            <span class="text-slate-800">อัตราส่วนความลึกต่อความกว้าง ($D_f / B$)</span>
+            <span id="t2-dfb-val" class="font-mono font-bold text-engnavy">6.0 (ฐานรากลึก / เสาเข็ม)</span>
+          </div>
+          <input id="t2-dfb" type="range" min="0.5" max="8.0" step="0.1" value="6.0" class="w-full" />
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex justify-between text-xs sm:text-sm font-display font-semibold">
+            <span class="text-slate-800">มุมเสียดทานภายในของดิน ($\phi$)</span>
+            <span id="t2-phi-val" class="font-mono font-bold text-engamber">32°</span>
+          </div>
+          <input id="t2-phi" type="range" min="10" max="40" step="1" value="32" class="w-full" />
+        </div>
+      </div>
+
+      <!-- Split-Screen Canvas -->
+      <div class="grid lg:grid-cols-2 gap-5">
+        <!-- Left: Terzaghi -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="p-3.5 bg-amber-50 border-b border-amber-200 flex items-center justify-between">
+            <div>
+              <div class="font-display font-bold text-amber-900 text-sm sm:text-base">แนวคิด Terzaghi (รูปที่ 4-32)</div>
+              <div class="text-xs text-amber-800">มุมลิ่ม $\psi = \phi$ • ดินด้านบนคิดเป็นน้ำหนักกดทับ ($q = \gamma D_f$) เท่านั้น</div>
+            </div>
+            <span id="t2-terz-badge" class="px-2.5 py-1 rounded-lg bg-white border border-amber-300 font-mono text-xs font-bold text-amber-900">ψ = 32°</span>
+          </div>
+          <div class="h-[370px] bg-slate-50 relative">
+            <canvas id="terz-canvas" class="w-full h-full block"></canvas>
+          </div>
+          <div class="p-4 text-xs sm:text-sm text-slate-700 bg-white border-t border-slate-100">
+            <strong>ข้อจำกัดของ Terzaghi:</strong> ไม่คิดแรงต้านทานการเฉือนของมวลดินเหนือระดับปลายเสาเข็ม จึงให้ค่ากำลังต้านทานปลายเข็มที่ต่ำกว่าความเป็นจริงในฐานรากลึก
+          </div>
+        </div>
+
+        <!-- Right: Meyerhof -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="p-3.5 bg-blue-50 border-b border-blue-200 flex items-center justify-between">
+            <div>
+              <div class="font-display font-bold text-engnavy text-sm sm:text-base">แนวคิด Meyerhof (รูปที่ 4-33)</div>
+              <div class="text-xs text-blue-800">มุมลิ่ม $\psi = 45^\circ + \phi/2$ • ระนาบวิบัติโค้งย้อนกลับสูงขึ้น $\approx 3.5B$</div>
+            </div>
+            <span id="t2-mey-badge" class="px-2.5 py-1 rounded-lg bg-white border border-blue-300 font-mono text-xs font-bold text-engnavy">ψ = 61°</span>
+          </div>
+          <div class="h-[370px] bg-slate-50 relative">
+            <canvas id="mey-canvas" class="w-full h-full block"></canvas>
+          </div>
+          <div class="p-4 text-xs sm:text-sm text-slate-700 bg-white border-t border-slate-100">
+            <strong>ความสำคัญของโซนวิกฤต $\approx 3.5B$:</strong> เพื่อให้ปลายเสาเข็มพัฒนากำลังต้านทานในชั้นทรายแน่นได้อย่างเต็มที่ ควรฝังปลายเข็มลงในชั้นทรายแน่นไม่น้อยกว่า $3.5B$–$5B$
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: เจาะลึกสมการ BEARING CAPACITY แบบอินเทอร์แอคทีฟ              -->
+    <!-- =================================================================== -->
+    <section id="tab-3" class="tab-panel hidden space-y-8">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider text-engnavy font-bold">Tab 03 • Interactive Equation Explorer (เชื่อมโยงตารางที่ 3-5 สู่บทที่ 4.4–4.5)</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">เจาะลึกสมการ Bearing Capacity จากฐานรากตื้นสู่เสาเข็ม</h2>
+        <p class="text-slate-600 mt-1 text-sm sm:text-base">คลิกหรือเอาเมาส์ชี้ที่ <strong>ตัวแปรแต่ละตัวในสมการ</strong> เพื่อดูคำอธิบายละเอียดและไฮไลต์ตำแหน่งจริงบนภาพตัดขวางด้านขวา</p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: 3 Interactive Equation Cards -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Equation Set 1: Terzaghi Shallow -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-engnavy font-mono text-xs font-bold">สมการชุดที่ 1 • พื้นฐานของ Terzaghi (ตารางที่ 3-5)</span>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-center gap-1 text-lg sm:text-xl">
+              <span data-var="qult" class="eq-token bg-slate-200/80 text-slate-900">$q_{\text{ult}}$</span>
+              <span>$=$</span>
+              <span data-var="term_c" class="eq-token bg-emerald-100 text-emerald-900">$c \, N_c$</span>
+              <span>$+$</span>
+              <span data-var="term_q" class="eq-token bg-blue-100 text-engnavy">$q \, N_q$</span>
+              <span>$+$</span>
+              <span data-var="term_g" class="eq-token bg-amber-100 text-amber-900">$\tfrac{1}{2}\,\gamma \, B \, N_\gamma$</span>
+            </div>
+            <div class="text-xs text-slate-600 bg-slate-50/70 p-3 rounded-xl border border-slate-100 leading-relaxed">
+              โดย $N_q = e^{\pi \tan\phi}\tan^2\!\left(45^\circ+\tfrac{\phi}{2}\right)$, $\; N_c = (N_q - 1)\cot\phi$ (และ $N_c = 5.14$ เมื่อ $\phi=0$), $\; N_\gamma \approx 2(N_q+1)\tan\phi$
+            </div>
+          </div>
+
+          <!-- Equation Set 2: Deep Foundation Adaptation -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-mono text-xs font-bold">สมการชุดที่ 2 • การลดรูปสู่ปลายเสาเข็ม (Deep Foundation)</span>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-center gap-1 text-lg sm:text-xl">
+              <span data-var="qb" class="eq-token bg-slate-200/80 text-slate-900">$q_b$</span>
+              <span>$=$</span>
+              <span data-var="term_c" class="eq-token bg-emerald-100 text-emerald-900">$c \, N_c^*$</span>
+              <span>$+$</span>
+              <span data-var="term_sig" class="eq-token bg-blue-100 text-engnavy">$\sigma'_v \, N_q^*$</span>
+              <span>$+$</span>
+              <span data-var="term_g_drop" class="eq-token bg-red-100 text-red-800 line-through decoration-2">$\tfrac{1}{2}\,\gamma \, B \, N_\gamma^*$</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div class="font-display font-bold text-emerald-900 mb-1">กรณีดินเหนียว ($\phi = 0^\circ$)</div>
+                <div class="text-center py-1">$$q_b = N_c^* s_u \approx 9 s_u$$</div>
+              </div>
+              <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="font-display font-bold text-amber-900 mb-1">กรณีดินทราย ($c = 0$)</div>
+                <div class="text-center py-1">$$q_b = \sigma'_v N_q^*$$</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Equation Set 3: Ultimate Pile Capacity -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-mono text-xs font-bold">สมการชุดที่ 3 • กำลังรับน้ำหนักประลัยรวมของเสาเข็มเดี่ยว</span>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-center gap-1 text-lg sm:text-xl">
+              <span data-var="Qult" class="eq-token bg-slate-200/80 text-slate-900">$Q_{\text{ult}}$</span>
+              <span>$=$</span>
+              <span data-var="Qs" class="eq-token bg-emerald-100 text-emerald-900">$Q_s$</span>
+              <span>$+$</span>
+              <span data-var="Qb" class="eq-token bg-blue-100 text-engnavy">$Q_b$</span>
+              <span>$=$</span>
+              <span data-var="Qs" class="eq-token bg-emerald-100 text-emerald-900">$\sum (f_{si} \cdot p \cdot L_i)$</span>
+              <span>$+$</span>
+              <span data-var="Qb" class="eq-token bg-blue-100 text-engnavy">$(q_b \cdot A_b)$</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Variable Inspector Card + Cross-Section Diagram -->
+        <div class="lg:col-span-5 space-y-4 sticky top-24">
+          <div id="var-card" class="bg-white rounded-2xl border-2 border-engnavy/30 shadow-sm p-5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span id="var-badge" class="px-2.5 py-1 rounded-lg bg-blue-100 text-engnavy font-mono text-xs font-bold">ตัวแปรที่เลือก</span>
+              <span id="var-unit" class="font-mono text-xs text-slate-500">หน่วย: t/m² หรือ kPa</span>
+            </div>
+            <h3 id="var-title" class="font-display font-bold text-lg text-slate-900">หน่วยแรงกดทับเหนือระดับปลายเข็ม ($\sigma'_v N_q^*$)</h3>
+            <p id="var-desc" class="text-sm text-slate-700 leading-relaxed">
+              คลิกหรือชี้ที่ตัวแปรใดก็ได้ในสมการด้านซ้าย เพื่อดูความหมายทางกายภาพและตำแหน่งที่เกิดแรงบนภาพตัดขวางเสาเข็มด้านล่าง
+            </p>
+          </div>
+
+          <!-- Synchronized Cross-Section SVG -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
+            <svg viewBox="0 0 360 270" class="w-full h-auto rounded-xl bg-slate-50 border border-slate-200">
+              <!-- Ground -->
+              <rect x="0" y="0" width="360" height="40" fill="#E0F2FE"/>
+              <rect x="0" y="40" width="360" height="230" fill="#E2E8F0"/>
+              <line x1="0" y1="40" x2="360" y2="40" stroke="#334155" stroke-width="2"/>
+
+              <!-- Zone: Surcharge / Overburden (term_q, term_sig) -->
+              <g id="svg-zone-q" class="svg-zone opacity-40">
+                <rect x="20" y="42" width="120" height="148" fill="#3B82F6" opacity="0.25"/>
+                <rect x="220" y="42" width="120" height="148" fill="#3B82F6" opacity="0.25"/>
+                <path d="M80,60 V175 M280,60 V175" stroke="#1E3A8A" stroke-width="2.5" stroke-dasharray="4,3"/>
+                <text x="80" y="118" text-anchor="middle" fill="#1E3A8A" font-size="11" font-weight="bold" font-family="Prompt">น้ำหนักดินกดทับ</text>
+                <text x="80" y="133" text-anchor="middle" fill="#1E3A8A" font-size="11" font-family="JetBrains Mono">q = σ'v = γ'L</text>
+              </g>
+
+              <!-- Zone: Skin Friction (Qs) -->
+              <g id="svg-zone-qs" class="svg-zone opacity-40">
+                <path d="M150,175 V65 M210,175 V65" stroke="#059669" stroke-width="3.5"/>
+                <polygon points="150,58 144,70 156,70" fill="#059669"/>
+                <polygon points="210,58 204,70 216,70" fill="#059669"/>
+                <text x="275" y="75" text-anchor="middle" fill="#059669" font-size="11" font-weight="bold" font-family="Prompt">แรงเสียดทานผิว (Qs)</text>
+              </g>
+
+              <!-- Zone: Cohesion / Slip Plane (term_c) -->
+              <g id="svg-zone-c" class="svg-zone opacity-40">
+                <path d="M158,190 Q110,235 120,165 M202,190 Q250,235 240,165" fill="none" stroke="#059669" stroke-width="3" stroke-dasharray="5,3"/>
+                <text x="280" y="218" text-anchor="middle" fill="#047857" font-size="10" font-weight="bold" font-family="Prompt">ระนาบเฉือน (c Nc*)</text>
+              </g>
+
+              <!-- Zone: Wedge Weight (term_g) -->
+              <g id="svg-zone-g" class="svg-zone opacity-40">
+                <polygon points="158,190 202,190 180,232" fill="#D97706" opacity="0.55" stroke="#B45309" stroke-width="2"/>
+                <text x="180" y="252" text-anchor="middle" fill="#B45309" font-size="10" font-weight="bold" font-family="Prompt">ลิ่มดินวิบัติ (½γBNγ)</text>
+              </g>
+
+              <!-- Pile Body -->
+              <rect x="158" y="20" width="44" height="170" fill="#94A3B8" stroke="#1E293B" stroke-width="2"/>
+              <!-- Axial Load Q -->
+              <g id="svg-zone-qult" class="svg-zone opacity-85">
+                <path d="M180,2 V18" stroke="#DC2626" stroke-width="4"/>
+                <polygon points="180,22 174,13 186,13" fill="#DC2626"/>
+                <text x="206" y="16" fill="#DC2626" font-size="12" font-weight="bold" font-family="JetBrains Mono">Qult</text>
+              </g>
+              <!-- End Bearing Qb -->
+              <g id="svg-zone-qb" class="svg-zone opacity-40">
+                <path d="M168,215 V195 M180,215 V195 M192,215 V195" stroke="#1E3A8A" stroke-width="2.5"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Term Contribution Visualizer -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-mono text-xs font-bold">Term Contribution Visualizer</span>
+            <h3 class="font-display font-bold text-slate-900 text-lg mt-1">พิสูจน์สด: ทำไมพจน์ $\frac{1}{2}\gamma B N_\gamma$ จึงตัดทิ้งได้ในเสาเข็ม?</h3>
+          </div>
+          <div class="flex gap-2">
+            <button id="viz-preset-shallow" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-display font-semibold hover:bg-amber-200">ฐานรากตื้น ($B=2.0, L=1.5$)</button>
+            <button id="viz-preset-pile" class="px-3 py-1.5 rounded-lg bg-engnavy text-white text-xs font-display font-semibold hover:bg-blue-900">เสาเข็ม ($B=0.4, L=21$)</button>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-5 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between mb-1"><span>ความกว้าง $B$</span><span id="viz-b-v" class="font-mono font-bold text-engnavy">0.40 m</span></div>
+            <input id="viz-b" type="range" min="0.2" max="4.0" step="0.1" value="0.4" class="w-full"/>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between mb-1"><span>ความลึก $L$</span><span id="viz-l-v" class="font-mono font-bold text-engnavy">21.0 m</span></div>
+            <input id="viz-l" type="range" min="0.5" max="30.0" step="0.5" value="21.0" class="w-full"/>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between mb-1"><span>มุม $\phi$</span><span id="viz-phi-v" class="font-mono font-bold text-engnavy">32°</span></div>
+            <input id="viz-phi" type="range" min="0" max="40" step="1" value="32" class="w-full"/>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between mb-1"><span>แรงยึดเหนี่ยว $c$</span><span id="viz-c-v" class="font-mono font-bold text-engnavy">0.0 t/m²</span></div>
+            <input id="viz-c" type="range" min="0" max="10" step="0.5" value="0" class="w-full"/>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex justify-between mb-1"><span>หน่วยน้ำหนัก $\gamma'$</span><span id="viz-g-v" class="font-mono font-bold text-engnavy">1.0 t/m³</span></div>
+            <input id="viz-g" type="range" min="0.7" max="2.0" step="0.1" value="1.0" class="w-full"/>
+          </div>
+        </div>
+
+        <!-- Stacked Bar & Breakdown -->
+        <div class="space-y-3">
+          <div class="h-9 w-full rounded-xl overflow-hidden bg-slate-200 flex font-mono text-xs font-bold text-white shadow-inner">
+            <div id="bar-c" class="bg-enggreen flex items-center justify-center transition-all duration-300" style="width: 0%;"></div>
+            <div id="bar-q" class="bg-engnavy flex items-center justify-center transition-all duration-300" style="width: 98%;"></div>
+            <div id="bar-g" class="bg-engamber flex items-center justify-center transition-all duration-300" style="width: 2%;"></div>
+          </div>
+          <div class="grid sm:grid-cols-3 gap-3 text-xs font-mono">
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex justify-between">
+              <span class="text-emerald-900 font-bold">1) $c N_c$</span>
+              <span id="viz-out-c" class="font-bold text-emerald-900">0.0 t/m² (0%)</span>
+            </div>
+            <div class="p-3 rounded-xl bg-blue-50 border border-blue-200 flex justify-between">
+              <span class="text-engnavy font-bold">2) $\sigma'_v N_q$</span>
+              <span id="viz-out-q" class="font-bold text-engnavy">486.8 t/m² (98.8%)</span>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex justify-between">
+              <span class="text-amber-900 font-bold">3) $\frac{1}{2}\gamma' B N_\gamma$</span>
+              <span id="viz-out-g" class="font-bold text-amber-900">6.0 t/m² (1.2%)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: ตัวอย่างการคำนวณสด (LIVE WORKED EXAMPLES)                    -->
+    <!-- =================================================================== -->
+    <section id="tab-4" class="tab-panel hidden space-y-6">
+      <div>
+        <span class="text-xs font-mono uppercase tracking-wider text-engnavy font-bold">Tab 04 • Live Worked Examples</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">ตัวอย่างการคำนวณสด (ปรับค่าพารามิเตอร์ได้ทันที)</h2>
+      </div>
+
+      <!-- Example 1 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded bg-engnavy text-white text-xs font-mono font-bold">ตัวอย่างที่ 1</span>
+            <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg mt-1">พิสูจน์เชิงตัวเลข: ฐานรากแผ่ ($B=2.0\text{ m}, D_f=1.5\text{ m}$) vs เสาเข็ม ($B=0.40\text{ m}, L=21\text{ m}$)</h3>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <label class="font-medium">มุม $\phi$ (°): <input id="ex1-phi" type="number" value="32" min="25" max="40" class="w-14 px-2 py-1 rounded border border-slate-300 font-mono font-bold text-center"/></label>
+            <label class="font-medium">$\gamma'$ (t/m³): <input id="ex1-gam" type="number" value="1.0" min="0.7" max="1.8" step="0.1" class="w-14 px-2 py-1 rounded border border-slate-300 font-mono font-bold text-center"/></label>
+          </div>
+        </div>
+        <div id="ex1-out" class="p-5 text-sm space-y-3"></div>
+      </div>
+
+      <!-- Example 2 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-2.5 py-0.5 rounded bg-enggreen text-white text-xs font-mono font-bold">ตัวอย่างที่ 2</span>
+            <h3 class="font-display font-bold text-slate-900 text-base sm:text-lg mt-1">คำนวณ $q_b$, $Q_b$ และระยะขอบเขตระนาบวิบัติ Meyerhof ($3.5B$)</h3>
+          </div>
+          <div class="inline-flex p-1 rounded-xl bg-slate-200 border border-slate-300 text-xs font-display font-semibold">
+            <button id="ex2-mode-sand" class="px-3 py-1.5 rounded-lg bg-white text-engnavy shadow-sm">ปลายเข็มในชั้นทรายแน่น</button>
+            <button id="ex2-mode-clay" class="px-3 py-1.5 rounded-lg text-slate-600">ปลายเข็มในชั้นดินเหนียว</button>
+          </div>
+        </div>
+
+        <div class="p-5 grid lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="grid sm:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex justify-between mb-1"><span>ขนาดเสาเข็ม $B$</span><span id="ex2-b-v" class="font-mono font-bold text-engnavy">0.60 m</span></div>
+                <input id="ex2-b" type="range" min="0.30" max="1.50" step="0.10" value="0.60" class="w-full"/>
+              </div>
+              <div id="ex2-sand-ctrl-1" class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex justify-between mb-1"><span>$\sigma'_v$ ที่ปลายเข็ม</span><span id="ex2-sig-v" class="font-mono font-bold text-engnavy">17.0 t/m²</span></div>
+                <input id="ex2-sig" type="range" min="8" max="35" step="1" value="17" class="w-full"/>
+              </div>
+              <div id="ex2-sand-ctrl-2" class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="flex justify-between mb-1"><span>ค่า $N_q^*$</span><span id="ex2-nq-v" class="font-mono font-bold text-engnavy">18.6</span></div>
+                <input id="ex2-nq" type="range" min="10" max="50" step="1" value="19" class="w-full"/>
+              </div>
+              <div id="ex2-clay-ctrl" class="hidden sm:col-span-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                <div class="flex justify-between mb-1"><span>กำลังรับแรงเฉือนดินเหนียว $s_u$</span><span id="ex2-su-v" class="font-mono font-bold text-enggreen">8.0 t/m²</span></div>
+                <input id="ex2-su" type="range" min="2" max="20" step="0.5" value="8" class="w-full"/>
+              </div>
+            </div>
+            <div id="ex2-out" class="p-4 rounded-xl bg-blue-50/50 border border-blue-100 text-sm space-y-2"></div>
+          </div>
+
+          <!-- Real-time 3.5B Soil Profile SVG -->
+          <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-3">
+            <svg id="ex2-svg" viewBox="0 0 300 240" class="w-full h-auto rounded-lg bg-white border border-slate-200"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: แบบทดสอบความเข้าใจเชิงมโนทัศน์ (5 ข้อ)                       -->
+    <!-- =================================================================== -->
+    <section id="tab-5" class="tab-panel hidden space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono uppercase tracking-wider text-engnavy font-bold">Tab 05 • Concept Check Quiz</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-1">แบบทดสอบความเข้าใจเชิงมโนทัศน์ (บทที่ 4.4)</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="px-4 py-2 rounded-xl bg-engnavy text-white font-display text-sm font-semibold">
+            คะแนน: <span id="q-score" class="text-amber-300 font-mono">0</span> / 5
+          </div>
+          <button id="btn-reset-quiz" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-xs font-display font-semibold text-slate-700 hover:bg-slate-100 transition">
+            ↺ ทำใหม่
+          </button>
+        </div>
+      </div>
+      <div id="quiz-container" class="grid md:grid-cols-2 gap-5"></div>
+    </section>
+
+  </main>
+
+  <footer class="bg-slate-900 text-slate-400 py-7 mt-12 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div>สื่อการเรียนรู้แบบอินเทอร์แอคทีฟ วิชาวิศวกรรมฐานราก • บทที่ 4.4 กลไกการรับน้ำหนักของเสาเข็มที่รับแรงในแนวแกน</div>
+      <div>อ้างอิง: ตำราวิศวกรรมฐานราก (ผศ.ดร.พรพจน์ ตันเส็ง) หน้า 124–125</div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT                                                            -->
+  <!-- ===================================================================== -->
+  <script>
+    function renderMathIn(el) {
+      if (typeof renderMathInElement === 'function' && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function resizeCanvas(c, ctx) {
+      if (!c || !c.parentElement) return;
+      const r = c.parentElement.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      c.width = r.width * dpr;
+      c.height = r.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // Bearing capacity factors (Meyerhof / Vesic standard approximation)
+    function calcFactors(phiDeg) {
+      if (phiDeg <= 0.01) return { Nc: 5.14, Nq: 1.0, Ng: 0.0 };
+      const rad = (phiDeg * Math.PI) / 180;
+      const Nq = Math.exp(Math.PI * Math.tan(rad)) * Math.pow(Math.tan(Math.PI / 4 + rad / 2), 2);
+      const Nc = (Nq - 1) / Math.tan(rad);
+      const Ng = 2 * (Nq + 1) * Math.tan(rad);
+      return { Nc, Nq, Ng };
+    }
+
+    // -----------------------------------------------------------------------
+    // HEADER: PROJECTOR MODE & TAB SWITCHING
+    // -----------------------------------------------------------------------
+    document.getElementById('btn-projector').addEventListener('click', (e) => {
+      document.body.classList.toggle('projector-mode');
+      e.currentTarget.classList.toggle('bg-engnavy');
+      e.currentTarget.classList.toggle('text-white');
+    });
+
+    let activeTab = 'tab-1';
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('.nav-tab').forEach(b => {
+          const on = b.dataset.tab === activeTab;
+          b.className = on
+            ? 'nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-engnavy text-white shadow-sm transition'
+            : 'nav-tab shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-engnavy transition';
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(activeTab).classList.remove('hidden');
+
+        setTimeout(() => {
+          if (activeTab === 'tab-1') resizeCanvas(vesicCanvas, vesicCtx);
+          if (activeTab === 'tab-2') {
+            resizeCanvas(terzCanvas, terzCtx);
+            resizeCanvas(meyCanvas, meyCtx);
+            drawTab2();
+          }
+        }, 35);
+      });
+    });
+
+    // -----------------------------------------------------------------------
+    // TAB 1: VESIC 4 FAILURE MECHANISMS (FIG 4-31)
+    // -----------------------------------------------------------------------
+    const vesicCanvas = document.getElementById('vesic-canvas');
+    const vesicCtx = vesicCanvas.getContext('2d');
+    let vMode = 'all'; // 'all' | '1' | '2' | '3' | '4'
+    let vPlaying = true;
+    let vPhi = 30;
+    let vTick = 0;
+
+    const vesicInfo = {
+      1: {
+        title: '1. Prandtl, Reissner, Caquot, Buisman, Terzaghi',
+        color: 'border-amber-300 bg-amber-50/70',
+        badge: 'bg-amber-600 text-white',
+        desc: 'ระนาบวิบัติแผ่ออกด้านข้างและสิ้นสุดที่ระดับปลายเสาเข็มพอดี โดยถือว่าดินเหนือระดับปลายเข็มทำหน้าที่เป็นเพียงน้ำหนักกดทับ (Surcharge) และไม่คิดแรงต้านทานการเฉือนของดินด้านบน'
+      },
+      2: {
+        title: '2. DeBeer, Jaky, Meyerhof',
+        color: 'border-blue-300 bg-blue-50/70',
+        badge: 'bg-engnavy text-white',
+        desc: 'ระนาบวิบัติเป็นเส้นโค้งก้นหอยลอการิทึม (Logarithmic Spiral) โค้งย้อนกลับขึ้นไปบรรจบกับผิวลำตัวเสาเข็ม จึงรวมแรงต้านทานการเฉือนของดินรอบปลายเข็มไว้ด้วย'
+      },
+      3: {
+        title: '3. Berezantsev & Yaroshenko, Vesic',
+        color: 'border-emerald-300 bg-emerald-50/70',
+        badge: 'bg-enggreen text-white',
+        desc: 'เกิดลิ่มดินอัดตัวเป็นทรงกรวยใต้ปลายเสาเข็ม และระนาบเฉือนแผ่ขึ้นด้านบนในขอบเขตจำกัด ขึ้นอยู่กับความสามารถในการอัดตัว (Compressibility) ของมวลดินรอบข้าง'
+      },
+      4: {
+        title: '4. Bishop, Hill & Mott, Skempton, Yassin & Gibson',
+        color: 'border-red-300 bg-red-50/70',
+        badge: 'bg-engred text-white',
+        desc: 'ใช้ทฤษฎีการขยายตัวของโพรง (Cavity Expansion) โดยมวลดินรอบปลายเข็มเกิดการวิบัติแผ่เป็นโซนพลาสติกทรงกลม (Plastic Zone) ล้อมรอบด้วยโซนอิลาสติก'
+      }
+    };
+
+    function updateVesicInfo() {
+      const panel = document.getElementById('t1-info-panel');
+      const keys = vMode === 'all' ? [1, 2, 3, 4] : [Number(vMode)];
+      panel.innerHTML = keys.map(k => `
+        <div class="p-3.5 rounded-xl border ${vesicInfo[k].color} space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-md font-mono text-xs font-bold ${vesicInfo[k].badge}">กลุ่ม ${k}</span>
+            <h3 class="font-display font-bold text-slate-900 text-xs sm:text-sm">${vesicInfo[k].title}</h3>
+          </div>
+          <p class="text-xs text-slate-700 leading-relaxed">${vesicInfo[k].desc}</p>
+        </div>
+      `).join('');
+    }
+
+    document.querySelectorAll('.vmode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        vMode = btn.dataset.vmode;
+        document.querySelectorAll('.vmode-btn').forEach(b => {
+          b.className = b.dataset.vmode === vMode
+            ? 'vmode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-engnavy text-white shadow-sm transition'
+            : 'vmode-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-display font-semibold bg-slate-100 text-slate-700 hover:bg-blue-50 transition';
+        });
+        updateVesicInfo();
+      });
+    });
+
+    document.getElementById('t1-phi').addEventListener('input', (e) => {
+      vPhi = parseInt(e.target.value, 10);
+      document.getElementById('t1-phi-val').textContent = `${vPhi}°`;
+    });
+
+    document.getElementById('t1-play').addEventListener('click', (e) => {
+      vPlaying = !vPlaying;
+      e.target.textContent = vPlaying ? '⏸ หยุดแอนิเมชัน' : '▶ เล่นแอนิเมชัน';
+    });
+
+    function drawSingleVesic(ctx, type, x, y, w, h, phi, tick) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+
+      // Background
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeStyle = '#CBD5E1';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, w, h);
+
+      const cx = x + w / 2;
+      const tipY = y + h * 0.56;
+      const B = Math.min(w, h) * 0.16;
+      const scaleF = 0.75 + (phi / 42) * 0.75; // grows with phi
+      const pulse = Math.sin(tick * 0.05) * 3;
+      const dashOff = -(tick * 0.6);
+
+      // Soil fill
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fillRect(x, y + h * 0.16, w, h * 0.84);
+
+      // Pile shaft
+      ctx.fillStyle = '#94A3B8';
+      ctx.strokeStyle = '#1E293B';
+      ctx.lineWidth = 1.8;
+      ctx.fillRect(cx - B / 2, y + h * 0.12, B, tipY - (y + h * 0.12));
+      ctx.strokeRect(cx - B / 2, y + h * 0.12, B, tipY - (y + h * 0.12));
+
+      // Axial Load Q arrow
+      ctx.strokeStyle = '#DC2626';
+      ctx.fillStyle = '#DC2626';
+      ctx.lineWidth = 2.5;
+      const qTop = y + h * 0.03 + pulse * 0.5;
+      ctx.beginPath(); ctx.moveTo(cx, qTop); ctx.lineTo(cx, y + h * 0.12); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, y + h * 0.14); ctx.lineTo(cx - 5, y + h * 0.09); ctx.lineTo(cx + 5, y + h * 0.09); ctx.fill();
+      ctx.font = 'bold 11px JetBrains Mono';
+      ctx.fillText('Q', cx + 8, y + h * 0.10);
+
+      // Draw specific failure mechanism
+      ctx.setLineDash([6, 4]);
+      ctx.lineDashOffset = dashOff;
+
+      if (type === 1) {
+        // 1. Terzaghi / Prandtl: Terminates at tip level
+        const wedgeH = (B / 2) * Math.tan(((Math.max(12, phi)) * Math.PI) / 180) + 8;
+        const spread = B * (1.2 + scaleF * 1.1);
+        ctx.fillStyle = 'rgba(217, 119, 6, 0.28)';
+        ctx.beginPath(); ctx.moveTo(cx - B / 2, tipY); ctx.lineTo(cx + B / 2, tipY); ctx.lineTo(cx, tipY + wedgeH); ctx.closePath(); ctx.fill();
+
+        ctx.strokeStyle = '#D97706'; ctx.lineWidth = 2.2;
+        // Left & Right slip lines ending at tipY
+        ctx.beginPath();
+        ctx.moveTo(cx, tipY + wedgeH);
+        ctx.bezierCurveTo(cx - spread * 0.5, tipY + wedgeH * 1.4, cx - spread, tipY + wedgeH * 0.8, cx - spread, tipY);
+        ctx.moveTo(cx, tipY + wedgeH);
+        ctx.bezierCurveTo(cx + spread * 0.5, tipY + wedgeH * 1.4, cx + spread, tipY + wedgeH * 0.8, cx + spread, tipY);
+        ctx.stroke();
+
+        // Tip level line (no shear above)
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = '#64748B'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x + 12, tipY); ctx.lineTo(x + w - 12, tipY); ctx.stroke();
+      } else if (type === 2) {
+        // 2. Meyerhof / DeBeer: Log spiral curves back to pile shaft
+        const wedgeH = (B / 2) * Math.tan(((45 + phi / 2) * Math.PI) / 180);
+        const rX = B * (1.1 + scaleF * 0.9);
+        const upH = B * (1.5 + scaleF * 0.9);
+        ctx.fillStyle = 'rgba(30, 58, 138, 0.22)';
+        ctx.beginPath(); ctx.moveTo(cx - B / 2, tipY); ctx.lineTo(cx + B / 2, tipY); ctx.lineTo(cx, tipY + wedgeH); ctx.closePath(); ctx.fill();
+
+        ctx.strokeStyle = '#1E3A8A'; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(cx, tipY + wedgeH);
+        ctx.bezierCurveTo(cx - rX, tipY + wedgeH * 1.3, cx - rX * 1.15, tipY - upH * 0.4, cx - B / 2, tipY - upH);
+        ctx.moveTo(cx, tipY + wedgeH);
+        ctx.bezierCurveTo(cx + rX, tipY + wedgeH * 1.3, cx + rX * 1.15, tipY - upH * 0.4, cx + B / 2, tipY - upH);
+        ctx.stroke();
+      } else if (type === 3) {
+        // 3. Berezantsev / Vesic: Compressed cone + limited upward shear
+        const wedgeH = B * (0.7 + scaleF * 0.4);
+        const rX = B * (1.0 + scaleF * 0.7);
+        const upH = B * (0.9 + scaleF * 0.6);
+        ctx.fillStyle = 'rgba(5, 150, 105, 0.25)';
+        ctx.beginPath(); ctx.moveTo(cx - B / 2, tipY); ctx.lineTo(cx + B / 2, tipY); ctx.lineTo(cx, tipY + wedgeH); ctx.closePath(); ctx.fill();
+
+        ctx.strokeStyle = '#059669'; ctx.lineWidth = 2.3;
+        ctx.beginPath();
+        ctx.moveTo(cx, tipY + wedgeH);
+        ctx.quadraticCurveTo(cx - rX, tipY + wedgeH * 0.5, cx - rX * 0.85, tipY - upH);
+        ctx.moveTo(cx, tipY + wedgeH);
+        ctx.quadraticCurveTo(cx + rX, tipY + wedgeH * 0.5, cx + rX * 0.85, tipY - upH);
+        ctx.stroke();
+      } else {
+        // 4. Bishop / Skempton: Cavity Expansion spherical plastic zone
+        const rPlastic = B * (0.95 + scaleF * 0.85) + pulse * 0.6;
+        ctx.setLineDash([]);
+        const grad = ctx.createRadialGradient(cx, tipY + 6, B * 0.2, cx, tipY + 6, rPlastic);
+        grad.addColorStop(0, 'rgba(220, 38, 38, 0.45)');
+        grad.addColorStop(0.7, 'rgba(220, 38, 38, 0.16)');
+        grad.addColorStop(1, 'rgba(220, 38, 38, 0.02)');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(cx, tipY + 6, rPlastic, 0, Math.PI * 2); ctx.fill();
+
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#DC2626'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(cx, tipY + 6, rPlastic, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      ctx.setLineDash([]);
+      // Title Label
+      const titles = ['', '1. Prandtl / Terzaghi', '2. DeBeer / Meyerhof', '3. Berezantsev / Vesic', '4. Bishop / Skempton (Cavity)'];
+      ctx.fillStyle = '#0F172A';
+      ctx.font = 'bold 12px Prompt';
+      ctx.fillText(titles[type], x + 10, y + 20);
+      ctx.restore();
+    }
+
+    function drawVesicTab() {
+      const w = vesicCanvas.parentElement.clientWidth;
+      const h = vesicCanvas.parentElement.clientHeight;
+      if (!w || !h) return;
+      vesicCtx.clearRect(0, 0, w, h);
+
+      if (vMode === 'all') {
+        const hw = w / 2, hh = h / 2;
+        drawSingleVesic(vesicCtx, 1, 0, 0, hw, hh, vPhi, vTick);
+        drawSingleVesic(vesicCtx, 2, hw, 0, hw, hh, vPhi, vTick);
+        drawSingleVesic(vesicCtx, 3, 0, hh, hw, hh, vPhi, vTick);
+        drawSingleVesic(vesicCtx, 4, hw, hh, hw, hh, vPhi, vTick);
+      } else {
+        drawSingleVesic(vesicCtx, Number(vMode), 0, 0, w, h, vPhi, vTick);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // TAB 2: TERZAGHI (4-32) VS MEYERHOF (4-33)
+    // -----------------------------------------------------------------------
+    const terzCanvas = document.getElementById('terz-canvas');
+    const terzCtx = terzCanvas.getContext('2d');
+    const meyCanvas = document.getElementById('mey-canvas');
+    const meyCtx = meyCanvas.getContext('2d');
+
+    function drawTab2() {
+      const dfb = parseFloat(document.getElementById('t2-dfb').value);
+      const phi = parseFloat(document.getElementById('t2-phi').value);
+      document.getElementById('t2-dfb-val').textContent = `${dfb.toFixed(1)} (${dfb < 2.0 ? 'ฐานรากตื้น' : 'ฐานรากลึก / เสาเข็ม'})`;
+      document.getElementById('t2-phi-val').textContent = `${phi}°`;
+      document.getElementById('t2-terz-badge').textContent = `ψ = ${phi}°`;
+      document.getElementById('t2-mey-badge').textContent = `ψ = ${(45 + phi / 2).toFixed(1)}°`;
+
+      // Draw Left: Terzaghi
+      drawTerzaghiPanel(terzCanvas, terzCtx, dfb, phi);
+      // Draw Right: Meyerhof
+      drawMeyerhofPanel(meyCanvas, meyCtx, dfb, phi);
+    }
+
+    function drawTerzaghiPanel(c, ctx, dfb, phi) {
+      const w = c.parentElement.clientWidth, h = c.parentElement.clientHeight;
+      if (!w || !h) return;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const B = dfb < 2 ? 72 : Math.max(30, 72 - (dfb - 2) * 6);
+      const gy = 48;
+      const tipY = Math.min(h - 95, gy + dfb * B * 0.72);
+
+      // Soil
+      ctx.fillStyle = '#E2E8F0'; ctx.fillRect(0, gy, w, h - gy);
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+
+      // Tip level dashed line
+      ctx.strokeStyle = '#94A3B8'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(15, tipY); ctx.lineTo(w - 15, tipY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Surcharge arrows q = γDf on both sides
+      ctx.strokeStyle = '#D97706'; ctx.fillStyle = '#D97706'; ctx.lineWidth = 2;
+      [cx - B * 1.4, cx - B * 0.9, cx + B * 0.9, cx + B * 1.4].forEach(ax => {
+        if (ax > 15 && ax < w - 15) {
+          ctx.beginPath(); ctx.moveTo(ax, gy + 12); ctx.lineTo(ax, tipY - 6); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(ax, tipY - 2); ctx.lineTo(ax - 4, tipY - 9); ctx.lineTo(ax + 4, tipY - 9); ctx.fill();
+        }
+      });
+      ctx.font = 'bold 11px Prompt';
+      ctx.fillText('q = γDf (Surcharge)', 14, tipY - 12);
+
+      // Foundation / Pile
+      ctx.fillStyle = '#94A3B8'; ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 2;
+      ctx.fillRect(cx - B / 2, gy - 12, B, tipY - gy + 12);
+      ctx.strokeRect(cx - B / 2, gy - 12, B, tipY - gy + 12);
+
+      // Wedge (angle = phi)
+      const wedgeH = (B / 2) * Math.tan((phi * Math.PI) / 180) + 10;
+      ctx.fillStyle = 'rgba(217, 119, 6, 0.35)';
+      ctx.beginPath(); ctx.moveTo(cx - B / 2, tipY); ctx.lineTo(cx + B / 2, tipY); ctx.lineTo(cx, tipY + wedgeH); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#B45309'; ctx.stroke();
+
+      // Slip lines ending at tipY
+      const spread = B * (1.5 + phi / 40);
+      ctx.strokeStyle = '#D97706'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx, tipY + wedgeH);
+      ctx.bezierCurveTo(cx - spread * 0.5, tipY + wedgeH * 1.5, cx - spread, tipY + wedgeH, cx - spread, tipY);
+      ctx.moveTo(cx, tipY + wedgeH);
+      ctx.bezierCurveTo(cx + spread * 0.5, tipY + wedgeH * 1.5, cx + spread, tipY + wedgeH, cx + spread, tipY);
+      ctx.stroke();
+
+      ctx.fillStyle = '#0F172A'; ctx.font = 'bold 11px Prompt';
+      ctx.fillText('สิ้นสุดที่ระดับปลายเข็ม (ไม่คิดแรงเฉือนด้านบน)', 14, h - 14);
+    }
+
+    function drawMeyerhofPanel(c, ctx, dfb, phi) {
+      const w = c.parentElement.clientWidth, h = c.parentElement.clientHeight;
+      if (!w || !h) return;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2;
+      const B = dfb < 2 ? 72 : Math.max(30, 72 - (dfb - 2) * 6);
+      const gy = 48;
+      const tipY = Math.min(h - 95, gy + dfb * B * 0.72);
+      const isDeep = dfb >= 2.5;
+
+      // Soil
+      ctx.fillStyle = '#E2E8F0'; ctx.fillRect(0, gy, w, h - gy);
+      // 3.5B Critical Zone Highlight (when deep)
+      const zone35 = Math.min(tipY - gy, B * 3.5 * 0.72);
+      if (isDeep) {
+        ctx.fillStyle = 'rgba(30, 58, 138, 0.12)';
+        ctx.fillRect(0, tipY - zone35, w, zone35);
+        ctx.strokeStyle = '#1E3A8A'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(0, tipY - zone35); ctx.lineTo(w, tipY - zone35); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+
+      // Foundation / Pile
+      ctx.fillStyle = '#94A3B8'; ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 2;
+      ctx.fillRect(cx - B / 2, gy - 12, B, tipY - gy + 12);
+      ctx.strokeRect(cx - B / 2, gy - 12, B, tipY - gy + 12);
+
+      // Wedge (angle = 45 + phi/2)
+      const wedgeH = Math.min(65, (B / 2) * Math.tan(((45 + phi / 2) * Math.PI) / 180));
+      ctx.fillStyle = 'rgba(30, 58, 138, 0.30)';
+      ctx.beginPath(); ctx.moveTo(cx - B / 2, tipY); ctx.lineTo(cx + B / 2, tipY); ctx.lineTo(cx, tipY + wedgeH); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#1E3A8A'; ctx.stroke();
+
+      // Slip lines
+      const spread = B * (1.3 + phi / 35);
+      ctx.strokeStyle = '#1E3A8A'; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      if (!isDeep) {
+        // Shallow: reaches ground surface
+        ctx.moveTo(cx, tipY + wedgeH);
+        ctx.bezierCurveTo(cx - spread * 0.6, tipY + wedgeH * 1.2, cx - spread * 1.1, tipY, cx - spread * 1.15, gy);
+        ctx.moveTo(cx, tipY + wedgeH);
+        ctx.bezierCurveTo(cx + spread * 0.6, tipY + wedgeH * 1.2, cx + spread * 1.1, tipY, cx + spread * 1.15, gy);
+      } else {
+        // Deep: curves back to pile shaft at ~3.5B
+        ctx.moveTo(cx, tipY + wedgeH);
+        ctx.bezierCurveTo(cx - spread, tipY + wedgeH * 1.2, cx - spread * 1.2, tipY - zone35 * 0.5, cx - B / 2, tipY - zone35);
+        ctx.moveTo(cx, tipY + wedgeH);
+        ctx.bezierCurveTo(cx + spread, tipY + wedgeH * 1.2, cx + spread * 1.2, tipY - zone35 * 0.5, cx + B / 2, tipY - zone35);
+      }
+      ctx.stroke();
+
+      // Callout "≈ 3.5B"
+      if (isDeep) {
+        const dx = cx + spread * 1.25 + 8;
+        ctx.strokeStyle = '#DC2626'; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(dx, tipY - zone35); ctx.lineTo(dx, tipY);
+        ctx.moveTo(dx - 5, tipY - zone35); ctx.lineTo(dx + 5, tipY - zone35);
+        ctx.moveTo(dx - 5, tipY); ctx.lineTo(dx + 5, tipY);
+        ctx.stroke();
+        ctx.fillStyle = '#DC2626'; ctx.font = 'bold 12px JetBrains Mono';
+        ctx.fillText('≈ 3.5B', dx + 6, tipY - zone35 / 2 + 4);
+      }
+
+      ctx.fillStyle = '#0F172A'; ctx.font = 'bold 11px Prompt';
+      ctx.fillText(isDeep ? 'ระนาบวิบัติโค้งย้อนกลับเข้าหาผิวเสาเข็ม (โซนวิกฤต ≈ 3.5B)' : 'ฐานรากตื้น: ระนาบวิบัติแผ่ขึ้นถึงผิวดิน', 14, h - 14);
+    }
+
+    document.getElementById('t2-dfb').addEventListener('input', drawTab2);
+    document.getElementById('t2-phi').addEventListener('input', drawTab2);
+    document.getElementById('btn-preset-shallow').addEventListener('click', () => {
+      document.getElementById('t2-dfb').value = 0.8;
+      drawTab2();
+    });
+    document.getElementById('btn-preset-deep').addEventListener('click', () => {
+      document.getElementById('t2-dfb').value = 6.0;
+      drawTab2();
+    });
+
+    // -----------------------------------------------------------------------
+    // TAB 3: INTERACTIVE EQUATION EXPLORER & TERM CONTRIBUTION VISUALIZER
+    // -----------------------------------------------------------------------
+    const varInfo = {
+      qult: { badge: 'Bearing Capacity', unit: 't/m² หรือ kPa', title: 'กำลังรับน้ำหนักบรรทุกประลัย ($q_{\\text{ult}}$)', desc: 'หน่วยแรงกดสูงสุดที่ดินใต้ฐานรากสามารถรับได้ก่อนเกิดการวิบัติเฉือน (Ultimate Bearing Capacity)', zone: 'svg-zone-qult' },
+      qb: { badge: 'End Bearing', unit: 't/m² หรือ kPa', title: 'หน่วยแรงต้านทานที่ปลายเสาเข็ม ($q_b$)', desc: 'กำลังต้านทานประลัยต่อหนึ่งหน่วยพื้นที่หน้าตัดที่ปลายเสาเข็ม ใช้คำนวณแรงต้านปลายเข็ม $Q_b = q_b A_b$', zone: 'svg-zone-qb' },
+      term_c: { badge: 'Cohesion Term', unit: 't/m² หรือ kPa', title: 'พจน์แรงยึดเหนี่ยวของดิน ($c N_c$ หรือ $c N_c^*$)', desc: 'แรงต้านทานที่เกิดจากค่าความเชื่อมแน่น ($c$ หรือ $s_u$) ตามแนวระนาบวิบัติ สำหรับเสาเข็มในดินเหนียว ($\phi=0$) จะลดรูปเป็น $q_b = 9 s_u$', zone: 'svg-zone-c' },
+      term_q: { badge: 'Surcharge Term', unit: 't/m² หรือ kPa', title: 'พจน์น้ำหนักดินกดทับ ($q N_q$)', desc: 'แรงต้านทานจากน้ำหนักดินเหนือระดับฐานราก ($q = \\gamma D_f$) ที่ช่วยกดทับไม่ให้มวลดินด้านข้างเคลื่อนตัวขึ้น', zone: 'svg-zone-q' },
+      term_sig: { badge: 'Overburden Term', unit: 't/m² หรือ kPa', title: 'พจน์หน่วยแรงประสิทธิผลที่ปลายเข็ม ($\\sigma\'_v N_q^*$)', desc: 'เป็นพจน์หลักที่ใหญ่ที่สุดของเสาเข็มในชั้นทราย เพราะความลึก $L$ มากทำให้ $\\sigma\'_v$ สูงมาก', zone: 'svg-zone-q' },
+      term_g: { badge: 'Soil Weight Term', unit: 't/m² หรือ kPa', title: 'พจน์น้ำหนักลิ่มดินวิบัติ ($\\frac{1}{2}\\gamma B N_\\gamma$)', desc: 'แรงต้านทานจากน้ำหนักของมวลดินในโซนลิ่มวิบัติใต้ฐานราก มีความสำคัญในฐานรากตื้นที่ $B$ กว้าง', zone: 'svg-zone-g' },
+      term_g_drop: { badge: 'Negligible in Piles', unit: 'ตัดทิ้งได้ในเสาเข็ม', title: 'เหตุผลที่ตัดพจน์ $\\frac{1}{2}\\gamma B N_\\gamma^*$ ทิ้งในเสาเข็ม', desc: 'เนื่องจากเสาเข็มมีขนาดความกว้าง $B$ เล็กมากเมื่อเทียบกับความลึก $L$ ทำให้ค่าพจน์นี้มีสัดส่วนน้อยกว่า 1–2% ของพจน์ $\\sigma\'_v N_q^*$ จึงตัดทิ้งได้เพื่อความสะดวกและปลอดภัย', zone: 'svg-zone-g' },
+      Qult: { badge: 'Total Capacity', unit: 'ตัน (ton) หรือ kN', title: 'กำลังรับน้ำหนักประลัยรวมของเสาเข็มเดี่ยว ($Q_{\\text{ult}}$)', desc: 'ผลรวมของแรงต้านทานจากแรงเสียดทานรอบผิวเสาเข็ม ($Q_s$) และแรงต้านทานที่ปลายเสาเข็ม ($Q_b$)', zone: 'svg-zone-qult' },
+      Qs: { badge: 'Skin Friction', unit: 'ตัน (ton) หรือ kN', title: 'แรงต้านทานเสียดทานผิว ($Q_s = \\sum f_{si} p L_i$)', desc: 'ผลรวมของหน่วยแรงเสียดทานผิว ($f_{si}$) คูณเส้นรอบรูปเสาเข็ม ($p$) และความหนาแต่ละชั้นดิน ($L_i$)', zone: 'svg-zone-qs' },
+      Qb: { badge: 'End Bearing Force', unit: 'ตัน (ton) หรือ kN', title: 'แรงต้านทานที่ปลายเสาเข็ม ($Q_b = q_b A_b$)', desc: 'หน่วยแรงต้านทานปลายเข็ม ($q_b$) คูณกับพื้นที่หน้าตัดปลายเสาเข็ม ($A_b$)', zone: 'svg-zone-qb' }
+    };
+
+    function highlightVar(key) {
+      const info = varInfo[key];
+      if (!info) return;
+      document.querySelectorAll('.eq-token').forEach(t => t.classList.toggle('active-token', t.dataset.var === key));
+      document.querySelectorAll('.svg-zone').forEach(z => z.classList.remove('zone-active'));
+      const zEl = document.getElementById(info.zone);
+      if (zEl) zEl.classList.add('zone-active');
+
+      document.getElementById('var-badge').textContent = info.badge;
+      document.getElementById('var-unit').textContent = 'หน่วย: ' + info.unit;
+      const tEl = document.getElementById('var-title');
+      const dEl = document.getElementById('var-desc');
+      tEl.innerHTML = info.title;
+      dEl.innerHTML = info.desc;
+      renderMathIn(tEl);
+      renderMathIn(dEl);
+    }
+
+    document.querySelectorAll('.eq-token').forEach(tok => {
+      tok.addEventListener('click', () => highlightVar(tok.dataset.var));
+      tok.addEventListener('mouseenter', () => highlightVar(tok.dataset.var));
+    });
+
+    // Term Contribution Visualizer
+    function updateVisualizer() {
+      const B = parseFloat(document.getElementById('viz-b').value);
+      const L = parseFloat(document.getElementById('viz-l').value);
+      const phi = parseFloat(document.getElementById('viz-phi').value);
+      const c = parseFloat(document.getElementById('viz-c').value);
+      const g = parseFloat(document.getElementById('viz-g').value);
+
+      document.getElementById('viz-b-v').textContent = `${B.toFixed(2)} m`;
+      document.getElementById('viz-l-v').textContent = `${L.toFixed(1)} m`;
+      document.getElementById('viz-phi-v').textContent = `${phi}°`;
+      document.getElementById('viz-c-v').textContent = `${c.toFixed(1)} t/m²`;
+      document.getElementById('viz-g-v').textContent = `${g.toFixed(1)} t/m³`;
+
+      const { Nc, Nq, Ng } = calcFactors(phi);
+      const tC = c * Nc;
+      const tQ = (g * L) * Nq;
+      const tG = 0.5 * g * B * Ng;
+      const tot = Math.max(0.0001, tC + tQ + tG);
+
+      const pC = (tC / tot) * 100;
+      const pQ = (tQ / tot) * 100;
+      const pG = (tG / tot) * 100;
+
+      document.getElementById('bar-c').style.width = pC + '%';
+      document.getElementById('bar-c').textContent = pC >= 8 ? pC.toFixed(0) + '%' : '';
+      document.getElementById('bar-q').style.width = pQ + '%';
+      document.getElementById('bar-q').textContent = pQ >= 8 ? pQ.toFixed(0) + '%' : '';
+      document.getElementById('bar-g').style.width = pG + '%';
+      document.getElementById('bar-g').textContent = pG >= 8 ? pG.toFixed(0) + '%' : '';
+
+      document.getElementById('viz-out-c').textContent = `${tC.toFixed(1)} t/m² (${pC.toFixed(1)}%)`;
+      document.getElementById('viz-out-q').textContent = `${tQ.toFixed(1)} t/m² (${pQ.toFixed(1)}%)`;
+      document.getElementById('viz-out-g').textContent = `${tG.toFixed(1)} t/m² (${pG.toFixed(1)}%)`;
+    }
+
+    ['viz-b', 'viz-l', 'viz-phi', 'viz-c', 'viz-g'].forEach(id => document.getElementById(id).addEventListener('input', updateVisualizer));
+    document.getElementById('viz-preset-shallow').addEventListener('click', () => {
+      document.getElementById('viz-b').value = 2.0;
+      document.getElementById('viz-l').value = 1.5;
+      document.getElementById('viz-phi').value = 32;
+      document.getElementById('viz-c').value = 0;
+      updateVisualizer();
+    });
+    document.getElementById('viz-preset-pile').addEventListener('click', () => {
+      document.getElementById('viz-b').value = 0.4;
+      document.getElementById('viz-l').value = 21.0;
+      document.getElementById('viz-phi').value = 32;
+      document.getElementById('viz-c').value = 0;
+      updateVisualizer();
+    });
+
+    // -----------------------------------------------------------------------
+    // TAB 4: LIVE WORKED EXAMPLES
+    // -----------------------------------------------------------------------
+    function calcEx1() {
+      const phi = parseFloat(document.getElementById('ex1-phi').value) || 32;
+      const g = parseFloat(document.getElementById('ex1-gam').value) || 1.0;
+      const { Nq, Ng } = calcFactors(phi);
+
+      // Shallow: B=2.0, Df=1.5
+      const sQ = (g * 1.5) * Nq;
+      const sG = 0.5 * g * 2.0 * Ng;
+      const sTot = sQ + sG;
+      const sGpct = (sG / sTot) * 100;
+
+      // Pile: B=0.40, L=21.0
+      const pQ = (g * 21.0) * Nq;
+      const pG = 0.5 * g * 0.40 * Ng;
+      const pTot = pQ + pG;
+      const pGpct = (pG / pTot) * 100;
+
+      const out = document.getElementById('ex1-out');
+      out.innerHTML = `
+        <div>จากมุม $\\phi = ${phi}^\\circ$ ได้ $N_q = ${Nq.toFixed(2)}$ และ $N_\\gamma = ${Ng.toFixed(2)}$ (ดินทราย $c = 0$)</div>
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+          <strong>1) ฐานรากแผ่ ($B = 2.0\\text{ m}, \\; D_f = 1.5\\text{ m}$):</strong>
+          $$q_{\\text{ult}} = \\underbrace{(${g.toFixed(1)}\\times 1.5)(${Nq.toFixed(2)})}_{${sQ.toFixed(1)}\\text{ t/m}^2} + \\underbrace{0.5(${g.toFixed(1)})(2.0)(${Ng.toFixed(2)})}_{${sG.toFixed(1)}\\text{ t/m}^2} = \\mathbf{${sTot.toFixed(1)}\\text{ t/m}^2}$$
+          <div class="text-xs text-amber-900 font-semibold">→ พจน์ $\\frac{1}{2}\\gamma B N_\\gamma$ มีสัดส่วนสูงถึง <strong>${sGpct.toFixed(1)}%</strong> (ตัดทิ้งไม่ได้!)</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200">
+          <strong>2) ฐานรากเสาเข็ม ($B = 0.40\\text{ m}, \\; L = 21.0\\text{ m}$):</strong>
+          $$q_b = \\underbrace{(${g.toFixed(1)}\\times 21.0)(${Nq.toFixed(2)})}_{${pQ.toFixed(1)}\\text{ t/m}^2} + \\underbrace{0.5(${g.toFixed(1)})(0.40)(${Ng.toFixed(2)})}_{${pG.toFixed(1)}\\text{ t/m}^2} = \\mathbf{${pTot.toFixed(1)}\\text{ t/m}^2}$$
+          <div class="text-xs text-engnavy font-semibold">→ พจน์ $\\frac{1}{2}\\gamma B N_\\gamma$ เหลือสัดส่วนเพียง <strong>${pGpct.toFixed(2)}%</strong> เท่านั้น จึงตัดทิ้งได้อย่างปลอดภัย!</div>
+        </div>`;
+      renderMathIn(out);
+    }
+
+    let ex2Mode = 'sand';
+    function calcEx2() {
+      const B = parseFloat(document.getElementById('ex2-b').value);
+      const sig = parseFloat(document.getElementById('ex2-sig').value);
+      const nq = parseFloat(document.getElementById('ex2-nq').value);
+      const su = parseFloat(document.getElementById('ex2-su').value);
+
+      document.getElementById('ex2-b-v').textContent = `${B.toFixed(2)} m`;
+      document.getElementById('ex2-sig-v').textContent = `${sig.toFixed(1)} t/m²`;
+      document.getElementById('ex2-nq-v').textContent = `${nq.toFixed(1)}`;
+      document.getElementById('ex2-su-v').textContent = `${su.toFixed(1)} t/m²`;
+
+      const Ab = (Math.PI * B * B) / 4;
+      const zone35 = 3.5 * B;
+      let qb = 0, formulaLatex = '';
+      if (ex2Mode === 'sand') {
+        qb = sig * nq;
+        formulaLatex = `$$q_b = \\sigma'_v N_q^* = (${sig.toFixed(1)})(${nq.toFixed(1)}) = \\mathbf{${qb.toFixed(1)}\\text{ t/m}^2}$$`;
+      } else {
+        qb = 9 * su;
+        formulaLatex = `$$q_b = 9 s_u = 9(${su.toFixed(1)}) = \\mathbf{${qb.toFixed(1)}\\text{ t/m}^2}$$`;
+      }
+      const Qb = qb * Ab;
+
+      const out = document.getElementById('ex2-out');
+      out.innerHTML = `
+        <div><strong>1) หน่วยแรงต้านทานปลายเข็ม ($q_b$):</strong> ${formulaLatex}</div>
+        <div><strong>2) แรงต้านทานปลายเข็ม ($Q_b$, หน้าตัดกลม $\\varnothing ${B.toFixed(2)}\\text{ m}$):</strong>
+          $$A_b = \\frac{\\pi(${B.toFixed(2)})^2}{4} = ${Ab.toFixed(3)}\\text{ m}^2 \\implies Q_b = ${qb.toFixed(1)} \\times ${Ab.toFixed(3)} = \\mathbf{${Qb.toFixed(1)}\\text{ ตัน}}$$
+        </div>
+        <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs font-semibold text-amber-900">
+          3) ขอบเขตระนาบวิบัติของ Meyerhof: $3.5B = 3.5 \\times ${B.toFixed(2)} = \\mathbf{${zone35.toFixed(2)}\\text{ เมตร}}$ เหนือปลายเสาเข็ม
+        </div>`;
+      renderMathIn(out);
+
+      // Update SVG showing 3.5B zone dynamically
+      const pileW = 18 + B * 24;
+      const zoneH = Math.min(130, 35 + B * 55);
+      const tipY = 185;
+      const layerFill = ex2Mode === 'sand' ? '#FDE68A' : '#CBD5E1';
+      const layerText = ex2Mode === 'sand' ? 'ชั้นทรายแน่น (Dense Sand)' : 'ชั้นดินเหนียวแข็ง (Stiff Clay)';
+      document.getElementById('ex2-svg').innerHTML = `
+        <rect x="0" y="0" width="300" height="${tipY - zoneH}" fill="#E2E8F0"/>
+        <rect x="0" y="${tipY - zoneH}" width="300" height="${240 - (tipY - zoneH)}" fill="${layerFill}"/>
+        <line x1="0" y1="${tipY - zoneH}" x2="300" y2="${tipY - zoneH}" stroke="#1E3A8A" stroke-width="1.5" stroke-dasharray="4,3"/>
+        <rect x="${150 - pileW / 2}" y="10" width="${pileW}" height="${tipY - 10}" fill="#94A3B8" stroke="#1E293B" stroke-width="2"/>
+        <path d="M150,${tipY + 18} Q${150 - pileW * 1.4},${tipY} ${150 - pileW / 2},${tipY - zoneH} M150,${tipY + 18} Q${150 + pileW * 1.4},${tipY} ${150 + pileW / 2},${tipY - zoneH}" fill="none" stroke="#1E3A8A" stroke-width="2" stroke-dasharray="5,3"/>
+        <line x1="238" y1="${tipY - zoneH}" x2="238" y2="${tipY}" stroke="#DC2626" stroke-width="2"/>
+        <text x="244" y="${tipY - zoneH / 2 + 4}" fill="#DC2626" font-size="11" font-weight="bold" font-family="JetBrains Mono">${zone35.toFixed(2)}m</text>
+        <text x="10" y="226" fill="#334155" font-size="11" font-weight="bold" font-family="Prompt">${layerText}</text>
+        <text x="150" y="28" text-anchor="middle" fill="#0F172A" font-size="10" font-weight="bold" font-family="JetBrains Mono">B=${B.toFixed(2)}m</text>
+      `;
+    }
+
+    document.getElementById('ex1-phi').addEventListener('input', calcEx1);
+    document.getElementById('ex1-gam').addEventListener('input', calcEx1);
+    ['ex2-b', 'ex2-sig', 'ex2-nq', 'ex2-su'].forEach(id => document.getElementById(id).addEventListener('input', calcEx2));
+
+    document.getElementById('ex2-mode-sand').addEventListener('click', () => {
+      ex2Mode = 'sand';
+      document.getElementById('ex2-mode-sand').className = 'px-3 py-1.5 rounded-lg bg-white text-engnavy shadow-sm';
+      document.getElementById('ex2-mode-clay').className = 'px-3 py-1.5 rounded-lg text-slate-600';
+      document.getElementById('ex2-sand-ctrl-1').classList.remove('hidden');
+      document.getElementById('ex2-sand-ctrl-2').classList.remove('hidden');
+      document.getElementById('ex2-clay-ctrl').classList.add('hidden');
+      calcEx2();
+    });
+    document.getElementById('ex2-mode-clay').addEventListener('click', () => {
+      ex2Mode = 'clay';
+      document.getElementById('ex2-mode-clay').className = 'px-3 py-1.5 rounded-lg bg-white text-enggreen shadow-sm';
+      document.getElementById('ex2-mode-sand').className = 'px-3 py-1.5 rounded-lg text-slate-600';
+      document.getElementById('ex2-sand-ctrl-1').classList.add('hidden');
+      document.getElementById('ex2-sand-ctrl-2').classList.add('hidden');
+      document.getElementById('ex2-clay-ctrl').classList.remove('hidden');
+      calcEx2();
+    });
+
+    // -----------------------------------------------------------------------
+    // TAB 5: 5-QUESTION CONCEPT CHECK QUIZ
+    // -----------------------------------------------------------------------
+    const quizData = [
+      {
+        q: '1. ตามรูปที่ 4-31 (Vesic 1967) นักวิจัยกลุ่มใดที่สมมุติให้ระนาบการวิบัติโค้งย้อนกลับขึ้นไปบรรจบกับผิวลำตัวเสาเข็ม?',
+        opts: ['Prandtl, Reissner, Terzaghi', 'DeBeer, Jaky, Meyerhof', 'Bishop, Hill & Mott, Skempton', 'Berezantsev & Yaroshenko'],
+        ans: 1,
+        exp: 'กลุ่ม DeBeer, Jaky และ Meyerhof สมมุติให้ระนาบวิบัติเป็นเส้นโค้ง Logarithmic spiral โค้งย้อนกลับเข้าหาผิวลำตัวเสาเข็ม (รูปที่ 4-31 และ 4-33)'
+      },
+      {
+        q: '2. ข้อแตกต่างสำคัญระหว่างกลไกการวิบัติของ Terzaghi (รูปที่ 4-32) กับ Meyerhof (รูปที่ 4-33) สำหรับฐานรากลึกคือข้อใด?',
+        opts: ['Terzaghi ไม่คิดแรงต้านทานการเฉือนของดินเหนือระดับปลายเข็ม แต่คิดเป็นน้ำหนักกดทับอย่างเดียว', 'Meyerhof ไม่คิดน้ำหนักดินเหนือระดับปลายเข็มเลย', 'Terzaghi ใช้ทฤษฎีการขยายตัวของโพรงทรงกลม', 'ทั้งสองทฤษฎีให้รูปร่างระนาบวิบัติเหมือนกันทุกประการ'],
+        ans: 0,
+        exp: 'Terzaghi แทนดินด้านบนด้วยน้ำหนักกดทับ q = γDf เท่านั้น ส่วน Meyerhof ขยายระนาบเฉือนย้อนกลับขึ้นไปถึงผิวเสาเข็ม'
+      },
+      {
+        q: '3. ตามรูปที่ 4-33(b) ขอบเขตระนาบการวิบัติของ Meyerhof รอบปลายเสาเข็มแผ่สูงขึ้นมาจากปลายเสาเข็มประมาณเท่าใด?',
+        opts: ['≈ 0.5B', '≈ 1.0B', '≈ 3.5B', '≈ 10.0B'],
+        ans: 2,
+        exp: 'ตามรูปที่ 4-33(b) หน้า 125 ขอบเขตระนาบวิบัติสูงขึ้นมาประมาณ 3.5B จึงควรฝังปลายเสาเข็มลงในชั้นทรายแน่นให้เพียงพอ'
+      },
+      {
+        q: '4. เหตุใดในการคำนวณหน่วยแรงต้านทานปลายเสาเข็ม (q_b) จึงสามารถตัดพจน์ (1/2)γBN_γ* ทิ้งได้?',
+        opts: ['เพราะดินทรายไม่มีหน่วยน้ำหนัก (γ = 0)', 'เพราะขนาดความกว้างเสาเข็ม B เล็กมากเมื่อเทียบกับความลึก L ทำให้พจน์นี้มีค่าน้อยมากเมื่อเทียบกับ σ\'v N_q*', 'เพราะค่า N_γ* ของเสาเข็มมีค่าเป็นลบเสมอ', 'เพราะเสาเข็มรับแรงด้วยแรงเสียดทานผิวเพียงอย่างเดียว'],
+        ans: 1,
+        exp: 'เมื่อ L มากและ B เล็ก พจน์ (1/2)γBN_γ* มีสัดส่วนเพียง ~1% ของพจน์ σ\'v N_q* จึงตัดทิ้งได้โดยไม่เสียความแม่นยำ'
+      },
+      {
+        q: '5. สำหรับเสาเข็มที่มีปลายวางอยู่ในชั้นดินเหนียว (φ = 0°) สมการหน่วยแรงต้านทานปลายเข็มประลัยจะลดรูปเหลือเท่าใด?',
+        opts: ['q_b = σ\'_v N_q*', 'q_b = 5.14 s_u', 'q_b = 9 s_u', 'q_b = 0.5 γ B N_γ'],
+        ans: 2,
+        exp: 'ในดินเหนียว (φ = 0°) ค่า N_c* สำหรับฐานรากลึกมีค่าประมาณ 9 จึงลดรูปเป็น q_b = 9 s_u'
+      }
+    ];
+
+    let qDone = new Set(), qScore = 0;
+    function renderQuiz() {
+      qDone.clear(); qScore = 0;
+      document.getElementById('q-score').textContent = '0';
+      document.getElementById('quiz-container').innerHTML = quizData.map((item, idx) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="font-display font-bold text-slate-900 text-sm sm:text-base mb-3">${item.q}</div>
+            <div class="space-y-2">
+              ${item.opts.map((o, oi) => `<button data-q="${idx}" data-o="${oi}" class="q-opt w-full text-left px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm hover:bg-blue-50 transition">${o}</button>`).join('')}
+            </div>
+          </div>
+          <div id="q-fb-${idx}" class="hidden p-3 rounded-xl text-xs leading-relaxed"></div>
+        </div>
+      `).join('');
+
+      document.querySelectorAll('.q-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = Number(btn.dataset.q), oi = Number(btn.dataset.o);
+          if (qDone.has(qi)) return;
+          qDone.add(qi);
+          const item = quizData[qi];
+          const fb = document.getElementById(`q-fb-${qi}`);
+          fb.classList.remove('hidden');
+          document.querySelectorAll(`.q-opt[data-q="${qi}"]`).forEach(b => {
+            const bi = Number(b.dataset.o);
+            if (bi === item.ans) b.classList.add('bg-emerald-50', 'border-emerald-500', 'font-semibold');
+            else if (bi === oi) b.classList.add('bg-red-50', 'border-red-400');
+          });
+          if (oi === item.ans) {
+            qScore++;
+            document.getElementById('q-score').textContent = qScore;
+            fb.className = 'p-3 rounded-xl text-xs leading-relaxed bg-emerald-50 border border-emerald-200 text-emerald-900';
+            fb.textContent = '✅ ถูกต้อง! ' + item.exp;
+          } else {
+            fb.className = 'p-3 rounded-xl text-xs leading-relaxed bg-red-50 border border-red-200 text-red-900';
+            fb.textContent = '❌ ยังไม่ถูกต้อง — ' + item.exp;
+          }
+        });
+      });
+    }
+    document.getElementById('btn-reset-quiz').addEventListener('click', renderQuiz);
+
+    // -----------------------------------------------------------------------
+    // MAIN ANIMATION LOOP & INIT
+    // -----------------------------------------------------------------------
+    function animate() {
+      if (activeTab === 'tab-1') {
+        if (vPlaying) vTick++;
+        drawVesicTab();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('load', () => {
+      renderMathIn(document.body);
+      resizeCanvas(vesicCanvas, vesicCtx);
+      updateVesicInfo();
+      highlightVar('term_sig');
+      updateVisualizer();
+      calcEx1();
+      calcEx2();
+      renderQuiz();
+      requestAnimationFrame(animate);
+    });
+
+    window.addEventListener('resize', () => {
+      if (activeTab === 'tab-1') resizeCanvas(vesicCanvas, vesicCtx);
+      if (activeTab === 'tab-2') {
+        resizeCanvas(terzCanvas, terzCtx);
+        resizeCanvas(meyCanvas, meyCtx);
+        drawTab2();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>บทที่ 4.1 การจำแนกชนิดของเสาเข็ม | วิศวกรรมฐานราก (Interactive Lab)</title>
+
+  <!-- Google Fonts: Prompt, Sarabun, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX CSS & JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Sarabun', 'sans-serif'],
+            display: ['Prompt', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            navy: '#0F172A',
+            engblue: '#1D4ED8',
+            soilamber: '#B45309',
+            concrete: '#64748B',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Responsive Root Font Scaling for Full-Screen Desktop & Classroom Displays */
+    :root {
+      --base-fs: 16px;
+      --user-scale: 1;
+    }
+    @media (min-width: 1280px) {
+      :root { --base-fs: 18px; }
+    }
+    @media (min-width: 1536px) {
+      :root { --base-fs: 20px; }
+    }
+    @media (min-width: 1920px) {
+      :root { --base-fs: 22px; }
+    }
+
+    html {
+      height: 100%;
+      font-size: calc(var(--base-fs) * var(--user-scale));
+    }
+    body {
+      height: 100%;
+    }
+
+    .blueprint-bg {
+      background-color: #F8FAFC;
+      background-image:
+        linear-gradient(to right, rgba(29, 78, 216, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(29, 78, 216, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Projector Mode Boost */
+    body.projector-mode {
+      background-color: #FFFFFF;
+    }
+    body.projector-mode .katex {
+      font-size: 1.25em;
+    }
+    body.projector-mode .text-slate-600 {
+      color: #0F172A !important;
+    }
+
+    input[type="range"] {
+      accent-color: #1D4ED8;
+      height: 0.5rem;
+    }
+
+    /* BS8004 Tree Node Styling & High-Contrast Root */
+    .tree-node {
+      transition: all 0.2s ease;
+    }
+    .tree-node:hover {
+      transform: translateY(-2px);
+    }
+    .tree-node.active-node {
+      border-color: #1D4ED8 !important;
+      background-color: #EFF6FF !important;
+      color: #0F172A !important;
+      box-shadow: 0 4px 16px rgba(29, 78, 216, 0.24);
+    }
+    .tree-node.path-highlight {
+      border-color: #3B82F6 !important;
+      background-color: #F0F9FF !important;
+      color: #0F172A !important;
+    }
+    .tree-node[data-node="root"] {
+      background-color: #0F172A !important;
+      border-color: #0F172A !important;
+      color: #FFFFFF !important;
+    }
+    .tree-node[data-node="root"]:hover {
+      background-color: #1E3A8A !important;
+      border-color: #1D4ED8 !important;
+      color: #FFFFFF !important;
+    }
+    .tree-node[data-node="root"].active-node {
+      background-color: #1D4ED8 !important;
+      border-color: #0F172A !important;
+      color: #FFFFFF !important;
+      box-shadow: 0 4px 18px rgba(29, 78, 216, 0.4);
+    }
+    .tree-node[data-node="root"].path-highlight {
+      background-color: #1E3A8A !important;
+      border-color: #3B82F6 !important;
+      color: #FFFFFF !important;
+    }
+
+    .rebar-zone {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+    .rebar-zone:hover {
+      opacity: 0.9;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F1F5F9; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col blueprint-bg text-slate-800 font-sans antialiased selection:bg-blue-200 selection:text-navy">
+
+  <!-- ===================================================================== -->
+  <!-- STICKY HEADER & 6-TAB NAVIGATION                                      -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-50 bg-navy text-white border-b border-slate-800 shadow-md">
+    <div class="w-full max-w-none px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between py-2.5 gap-3">
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="w-11 h-11 rounded-xl bg-engblue text-white flex items-center justify-center font-display font-bold text-lg shadow-inner border border-blue-400/40">
+            4.1
+          </div>
+          <div class="leading-tight">
+            <div class="font-display font-bold text-white text-base sm:text-lg">การจำแนกชนิดของเสาเข็ม (Classification of Piles)</div>
+            <div class="text-sm text-slate-300 hidden sm:block">วิศวกรรมฐานราก • ผศ.ดร.พรพจน์ ตันเส็ง (หน้า 104–108 • รูปที่ 4-5 ถึง 4-10)</div>
+          </div>
+        </div>
+
+        <!-- Font Scale Controls (A-, 100%, A+) + Projector Mode -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="inline-flex items-center rounded-xl bg-slate-800 border border-slate-600 p-0.5 text-sm font-mono">
+            <button id="btn-font-dec" type="button" class="px-2.5 py-1 rounded-lg hover:bg-slate-700 text-slate-200 font-bold transition" title="ลดขนาดตัวอักษร">A-</button>
+            <button id="btn-font-reset" type="button" class="px-2.5 py-1 rounded-lg hover:bg-slate-700 text-amber-300 font-bold transition" title="รีเซ็ตขนาด 100%">
+              <span id="font-scale-lbl">100%</span>
+            </button>
+            <button id="btn-font-inc" type="button" class="px-2.5 py-1 rounded-lg hover:bg-slate-700 text-slate-200 font-bold transition" title="ขยายขนาดตัวอักษร">A+</button>
+          </div>
+
+          <button id="btn-projector" type="button" class="px-3.5 py-1.5 rounded-xl text-sm font-display font-semibold border border-slate-600 bg-slate-800 text-white hover:bg-amber-400 hover:text-navy hover:border-amber-400 transition flex items-center gap-1.5">
+            <span>📽️</span>
+            <span>โหมดโปรเจกเตอร์</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 6 Main Tabs -->
+      <nav class="flex items-center gap-2 overflow-x-auto pb-3 pt-1" id="main-tabs">
+        <button data-tab="tab-1" class="nav-tab shrink-0 px-4 py-2 rounded-xl text-sm sm:text-base font-display font-semibold bg-engblue text-white shadow-sm transition">
+          1. ผัง BS8004 (รูป 4-5)
+        </button>
+        <button data-tab="tab-2" class="nav-tab shrink-0 px-4 py-2 rounded-xl text-sm sm:text-base font-display font-semibold bg-slate-800/80 text-slate-200 hover:bg-slate-700 hover:text-white transition">
+          2. จำลองแทนที่ดิน (4.1.1–4.1.3)
+        </button>
+        <button data-tab="tab-3" class="nav-tab shrink-0 px-4 py-2 rounded-xl text-sm sm:text-base font-display font-semibold bg-slate-800/80 text-slate-200 hover:bg-slate-700 hover:text-white transition">
+          3. วัสดุ &amp; หน้าตัด (รูป 4-6–4-10)
+        </button>
+        <button data-tab="tab-4" class="nav-tab shrink-0 px-4 py-2 rounded-xl text-sm sm:text-base font-display font-semibold bg-slate-800/80 text-slate-200 hover:bg-slate-700 hover:text-white transition">
+          4. ตารางที่ 4-1 (Vesic 1977)
+        </button>
+        <button data-tab="tab-5" class="nav-tab shrink-0 px-4 py-2 rounded-xl text-sm sm:text-base font-display font-semibold bg-slate-800/80 text-slate-200 hover:bg-slate-700 hover:text-white transition">
+          5. สมการ KaTeX &amp; ตัวอย่างสด
+        </button>
+        <button data-tab="tab-6" class="nav-tab shrink-0 px-4 py-2 rounded-xl text-sm sm:text-base font-display font-semibold bg-slate-800/80 text-slate-200 hover:bg-slate-700 hover:text-white transition">
+          6. แบบทดสอบ (5 ข้อ)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-none px-4 sm:px-6 lg:px-8 py-6 flex flex-col">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: ผังจำแนกมาตรฐาน BS8004 (รูปที่ 4-5)                          -->
+    <!-- =================================================================== -->
+    <section id="tab-1" class="tab-panel space-y-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-lg bg-blue-100 text-engblue font-mono text-sm font-bold">
+            อ้างอิง รูปที่ 4-5 การจำแนกชนิดของเสาเข็มตามลักษณะการแทนที่ดิน (BS8004 1986)
+          </span>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold text-navy mt-2">ผังต้นไม้การจำแนกชนิดของเสาเข็มมาตรฐาน BS8004</h1>
+          <p class="text-slate-600 mt-1 text-base">คลิกที่โหนดใดก็ได้ในผังต้นไม้เพื่อไฮไลต์เส้นทางตั้งแต่รากถึงปลายกิ่ง พร้อมดูคำอธิบายและภาพตัดขวางสมจริง</p>
+        </div>
+        <button id="btn-reset-tree" type="button" class="self-start md:self-auto px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm sm:text-base font-display font-semibold text-slate-700 hover:bg-slate-100 transition">
+          ↺ รีเซ็ตการเลือก
+        </button>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Interactive Tree (70% / 8 cols) -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 overflow-x-auto">
+          <div class="flex justify-center mb-6">
+            <button data-node="root" class="tree-node active-node px-8 py-3.5 rounded-xl bg-navy text-white font-display font-bold text-base sm:text-lg border-2 border-navy shadow-md">
+              Types of Pile (BS8004:1986)
+            </button>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-5">
+            <!-- 4.1.1 Large Displacement -->
+            <div class="rounded-2xl border-2 border-amber-200 bg-amber-50/40 p-4 space-y-3">
+              <button data-node="large" class="tree-node w-full text-left p-3.5 rounded-xl bg-white border-2 border-amber-300 shadow-sm">
+                <div class="text-sm font-mono text-soilamber font-bold">4.1.1</div>
+                <div class="font-display font-bold text-navy text-base">Large displacement pile</div>
+                <div class="text-sm text-slate-600">แทนที่ดินปริมาณสูง</div>
+              </button>
+              <div class="pl-3 border-l-2 border-amber-300 space-y-2.5">
+                <button data-node="large-preformed" class="tree-node w-full text-left p-3 rounded-xl bg-white border border-slate-200 text-sm sm:text-base">
+                  <div class="font-display font-semibold text-navy">Preformed (สำเร็จรูป)</div>
+                </button>
+                <div class="pl-3 border-l-2 border-amber-200 space-y-2">
+                  <button data-node="large-solid" class="tree-node w-full text-left p-2.5 rounded-xl bg-white border border-slate-200 text-sm">
+                    <span class="font-bold text-navy">Solid:</span> Precast concrete, Timber
+                  </button>
+                  <button data-node="large-hollow" class="tree-node w-full text-left p-2.5 rounded-xl bg-white border border-slate-200 text-sm">
+                    <span class="font-bold text-navy">Hollow closed at bottom:</span> Steel tubes, Box pile, Precast
+                  </button>
+                </div>
+                <button data-node="large-cip" class="tree-node w-full text-left p-3 rounded-xl bg-white border border-slate-200 text-sm">
+                  <div class="font-display font-bold text-navy">Cast in place</div>
+                  <div class="text-slate-600 mt-0.5">ตอกท่อปิดปลายแล้วเทคอนกรีตพร้อมถอนท่อ</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 4.1.2 Small Displacement -->
+            <div class="rounded-2xl border-2 border-blue-200 bg-blue-50/40 p-4 space-y-3">
+              <button data-node="small" class="tree-node w-full text-left p-3.5 rounded-xl bg-white border-2 border-blue-300 shadow-sm">
+                <div class="text-sm font-mono text-engblue font-bold">4.1.2</div>
+                <div class="font-display font-bold text-navy text-base">Small displacement pile</div>
+                <div class="text-sm text-slate-600">แทนที่ดินปริมาณต่ำ</div>
+              </button>
+              <div class="pl-3 border-l-2 border-blue-300 space-y-2.5">
+                <button data-node="small-steel" class="tree-node w-full text-left p-3 rounded-xl bg-white border border-slate-200 text-sm">
+                  <div class="font-display font-bold text-navy">Steel sections</div>
+                  <div class="text-slate-600 mt-0.5">H-piles / Wide Flange, Open-ended tubes &amp; box piles (ยกเว้นเกิด soil plug)</div>
+                </button>
+                <button data-node="small-screw" class="tree-node w-full text-left p-3 rounded-xl bg-white border border-slate-200 text-sm">
+                  <div class="font-display font-bold text-navy">Screw piles</div>
+                  <div class="text-slate-600 mt-0.5">เสาเข็มเกลียวหมุนลงดิน</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- 4.1.3 Replacement -->
+            <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 p-4 space-y-3">
+              <button data-node="replace" class="tree-node w-full text-left p-3.5 rounded-xl bg-white border-2 border-emerald-300 shadow-sm">
+                <div class="text-sm font-mono text-emerald-700 font-bold">4.1.3</div>
+                <div class="font-display font-bold text-navy text-base">Replacement pile</div>
+                <div class="text-sm text-slate-600">ขุดดินออกและเทคอนกรีตแทนที่</div>
+              </button>
+              <div class="pl-3 border-l-2 border-emerald-300 space-y-2.5">
+                <button data-node="replace-supported" class="tree-node w-full text-left p-3 rounded-xl bg-white border border-slate-200 text-sm sm:text-base">
+                  <div class="font-display font-semibold text-navy">Supported (มีการค้ำยันผนังหลุม)</div>
+                </button>
+                <div class="pl-3 border-l-2 border-emerald-200 space-y-2">
+                  <button data-node="replace-perm" class="tree-node w-full text-left p-2.5 rounded-xl bg-white border border-slate-200 text-sm">
+                    <span class="font-bold text-navy">Permanently:</span> โดยปลอกเหล็กถาวร (Casing)
+                  </button>
+                  <button data-node="replace-temp" class="tree-node w-full text-left p-2.5 rounded-xl bg-white border border-slate-200 text-sm">
+                    <span class="font-bold text-navy">Temporarily:</span> Drilling mud / Casing / Soil on CFA
+                  </button>
+                </div>
+                <button data-node="replace-unsupported" class="tree-node w-full text-left p-3 rounded-xl bg-white border border-slate-200 text-sm">
+                  <div class="font-display font-bold text-navy">Unsupported</div>
+                  <div class="text-slate-600 mt-0.5">ไม่ค้ำยันผนังหลุม (ดินเหนียวแข็ง)</div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Detail Card + Large Realistic SVG Cross-Section (30% / 4 cols) -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border-2 border-engblue/30 shadow-sm p-6 space-y-4 sticky top-28">
+          <div class="flex items-center justify-between gap-2">
+            <span id="tree-tag" class="px-3 py-1 rounded-lg bg-blue-100 text-engblue font-mono text-sm font-bold">BS8004:1986</span>
+            <span class="text-sm font-mono text-slate-600 font-semibold">รูปที่ 4-5</span>
+          </div>
+          <h2 id="tree-title" class="font-display font-bold text-xl text-navy leading-snug">Types of Pile</h2>
+          <div id="tree-path" class="text-sm font-mono bg-slate-100 border border-slate-200 rounded-xl px-3.5 py-2 text-slate-700 font-medium">
+            Root → BS8004 (1986)
+          </div>
+          <div class="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <svg id="tree-mini-svg" viewBox="0 0 110 90" class="w-36 h-28 shrink-0 rounded-xl bg-white border border-slate-200 shadow-sm"></svg>
+            <p id="tree-desc" class="text-base text-slate-700 leading-relaxed"></p>
+          </div>
+          <div class="bg-blue-50/70 rounded-xl p-4 border border-blue-100">
+            <div class="text-sm font-display font-bold text-navy mb-2">ตัวอย่างการใช้งานจริงในประเทศไทย</div>
+            <ul id="tree-examples" class="text-sm sm:text-base text-slate-700 space-y-1.5 list-disc list-inside"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: ห้องทดลองการแทนที่ดิน 4.1.1–4.1.3 (REALISTIC CANVAS)         -->
+    <!-- =================================================================== -->
+    <section id="tab-2" class="tab-panel hidden space-y-6">
+      <div>
+        <span class="inline-block px-3 py-1 rounded-lg bg-blue-100 text-engblue font-mono text-sm font-bold">หัวข้อ 4.1.1 – 4.1.3 • Realistic Soil Displacement Lab</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy mt-2">ห้องทดลองจำลองการแทนที่ดินแบบสมจริง</h2>
+        <p class="text-slate-600 mt-1 text-base">สังเกตการเคลื่อนตัวของอนุภาคดิน การนูนตัวของผิวดิน (Soil Heave) ภาวะ Soil Plug และขั้นตอนการเจาะเสาเข็ม 5 ขั้นตอน</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <!-- Mode & Playback Bar -->
+        <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button data-sim="large" class="sim-btn px-4 py-2 rounded-xl font-display font-semibold text-sm sm:text-base bg-engblue text-white shadow-sm transition">
+              4.1.1 Large Displacement
+            </button>
+            <button data-sim="small" class="sim-btn px-4 py-2 rounded-xl font-display font-semibold text-sm sm:text-base bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
+              4.1.2 Small Displacement
+            </button>
+            <button data-sim="replace" class="sim-btn px-4 py-2 rounded-xl font-display font-semibold text-sm sm:text-base bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
+              4.1.3 Replacement Pile (5 ขั้นตอน)
+            </button>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="sim-play" class="px-4 py-2 rounded-xl bg-navy text-white text-sm sm:text-base font-medium hover:bg-slate-800 transition">⏸ หยุด</button>
+            <button id="sim-reset" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-sm sm:text-base font-medium hover:bg-slate-100 transition">↺ รีเซ็ต</button>
+          </div>
+        </div>
+
+        <!-- Sub-controls -->
+        <div id="sim-subbar" class="hidden px-5 py-3.5 bg-blue-50/70 border-b border-blue-100">
+          <div id="sub-plug" class="hidden flex flex-wrap items-center justify-between gap-3">
+            <label class="inline-flex items-center cursor-pointer gap-3">
+              <input type="checkbox" id="chk-plug" class="w-5 h-5 accent-soilamber rounded" />
+              <span class="text-base font-display font-semibold text-navy">จำลองภาวะ Soil Plug (ดินอัดแน่นอุดปลายท่อ)</span>
+            </label>
+            <span id="plug-badge" class="px-3.5 py-1 rounded-full text-sm font-semibold bg-blue-100 text-engblue">สถานะปกติ: ท่อเปิดปลาย แทนที่ดินน้อย</span>
+          </div>
+          <div id="sub-rsteps" class="hidden flex flex-wrap items-center gap-2">
+            <span class="text-sm font-display font-bold text-navy mr-1">เลือกขั้นตอน:</span>
+            <button data-rs="1" class="rs-btn px-3 py-1.5 rounded-xl text-sm font-semibold bg-engblue text-white">1. ปลอกเหล็ก</button>
+            <button data-rs="2" class="rs-btn px-3 py-1.5 rounded-xl text-sm font-semibold bg-white border border-slate-300 text-slate-700">2. เจาะตักดิน</button>
+            <button data-rs="3" class="rs-btn px-3 py-1.5 rounded-xl text-sm font-semibold bg-white border border-slate-300 text-slate-700">3. เบนโทไนท์</button>
+            <button data-rs="4" class="rs-btn px-3 py-1.5 rounded-xl text-sm font-semibold bg-white border border-slate-300 text-slate-700">4. เหล็กเสริม</button>
+            <button data-rs="5" class="rs-btn px-3 py-1.5 rounded-xl text-sm font-semibold bg-white border border-slate-300 text-slate-700">5. เท Tremie</button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-12">
+          <div class="lg:col-span-8 p-4 bg-slate-900/5">
+            <div class="w-full h-[500px] rounded-xl overflow-hidden border border-slate-300 bg-sky-50 relative shadow-inner">
+              <canvas id="sim-canvas" class="w-full h-full block"></canvas>
+              <div id="sim-badge" class="absolute top-3 left-3 px-4 py-2 rounded-xl bg-navy/90 text-white text-sm font-display font-semibold backdrop-blur-sm">
+                4.1.1 Large Displacement Pile
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 p-6 border-t lg:border-t-0 lg:border-l border-slate-200 flex flex-col justify-between gap-5">
+            <div class="space-y-5">
+              <h3 class="font-display font-bold text-navy text-lg">📊 มาตรวัดพฤติกรรมดิน Real-time</h3>
+              <div>
+                <div class="flex justify-between text-sm sm:text-base mb-1.5">
+                  <span class="text-slate-700 font-medium">ปริมาตรดินถูกแทนที่ (%)</span>
+                  <span id="g-disp" class="font-mono font-bold text-navy">100%</span>
+                </div>
+                <div class="h-3.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div id="b-disp" class="h-full bg-soilamber transition-all duration-150" style="width: 100%;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-sm sm:text-base mb-1.5">
+                  <span class="text-slate-700 font-medium">ระดับแรงสั่นสะเทือน (Vibration)</span>
+                  <span id="g-vib" class="font-mono font-bold text-red-600">สูงมาก</span>
+                </div>
+                <div class="h-3.5 bg-slate-100 rounded-full overflow-hidden">
+                  <div id="b-vib" class="h-full bg-red-500 transition-all duration-150" style="width: 90%;"></div>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                <span class="text-sm sm:text-base font-medium text-slate-700">ความเสี่ยงต่ออาคารข้างเคียง</span>
+                <span id="g-risk" class="px-3 py-1 rounded-full text-sm font-bold bg-red-100 text-red-700">สูง (High Risk)</span>
+              </div>
+            </div>
+
+            <div id="sim-exp" class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm sm:text-base text-slate-800 leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: ห้องทดลองวัสดุ & รายละเอียดหน้าตัด (4.1.4 | รูป 4-6 ถึง 4-10) -->
+    <!-- =================================================================== -->
+    <section id="tab-3" class="tab-panel hidden space-y-6">
+      <div>
+        <span class="inline-block px-3 py-1 rounded-lg bg-blue-100 text-engblue font-mono text-sm font-bold">หัวข้อ 4.1.4 • อ้างอิง รูปที่ 4-6 ถึง รูปที่ 4-10</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy mt-2">ห้องทดลองวัสดุและรายละเอียดหน้าตัดเสาเข็มทั้ง 4 ชนิด</h2>
+      </div>
+
+      <!-- 4 Material Sub-tabs -->
+      <div class="flex flex-wrap gap-2.5">
+        <button data-mat="timber" class="mat-btn px-4 py-2.5 rounded-xl font-display font-semibold text-sm sm:text-base bg-navy text-white shadow-sm transition">
+          4.1.4.1 เสาเข็มไม้ (รูป 4-6)
+        </button>
+        <button data-mat="precast" class="mat-btn px-4 py-2.5 rounded-xl font-display font-semibold text-sm sm:text-base bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+          4.1.4.2 คสล. สำเร็จรูป (รูป 4-7, 4-8)
+        </button>
+        <button data-mat="bored" class="mat-btn px-4 py-2.5 rounded-xl font-display font-semibold text-sm sm:text-base bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+          4.1.4.3 คสล. หล่อในที่ (รูป 4-9)
+        </button>
+        <button data-mat="steel" class="mat-btn px-4 py-2.5 rounded-xl font-display font-semibold text-sm sm:text-base bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+          4.1.4.4 เสาเข็มเหล็ก (รูป 4-10)
+        </button>
+      </div>
+
+      <!-- SUB-TAB 4.1.4.1: TIMBER PILE (FIG 4-6) -->
+      <div id="mat-timber" class="mat-panel bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <div class="grid lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <span class="inline-block px-3 py-1 rounded-lg bg-amber-100 text-soilamber font-mono text-sm font-bold">อ้างอิง รูปที่ 4-6 รูปตัดของเสาเข็มไม้</span>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-navy">4.1.4.1 เสาเข็มไม้ (Timber Piles)</h3>
+            <p class="text-base text-slate-700 leading-relaxed">
+              นิยมใช้ไม้สนหรือไม้เบญจพรรณ เส้นผ่านศูนย์กลาง <strong>3–8 นิ้ว</strong> ความยาว <strong>3–8 เมตร</strong> จุดอ่อนสำคัญคือเนื้อไม้ส่วนที่อยู่ <strong>เหนือระดับน้ำใต้ดิน (GWT)</strong> จะผุพังอย่างรวดเร็วจากเชื้อรา ปลวก และออกซิเจน
+            </p>
+            <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+              <div>
+                <div class="flex justify-between text-sm sm:text-base font-semibold mb-1.5">
+                  <span>ระดับน้ำใต้ดิน (GWT)</span>
+                  <span id="t-gwt-v" class="font-mono font-bold text-engblue">-1.5 ม.</span>
+                </div>
+                <input id="t-gwt" type="range" min="0" max="6" step="0.5" value="1.5" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between text-sm sm:text-base font-semibold mb-1.5">
+                  <span>อายุการใช้งาน (Service Age)</span>
+                  <span id="t-age-v" class="font-mono font-bold text-soilamber">15 ปี</span>
+                </div>
+                <input id="t-age" type="range" min="0" max="30" step="1" value="15" class="w-full" />
+              </div>
+              <div class="pt-3 border-t border-slate-200">
+                <div class="flex justify-between text-sm sm:text-base mb-1.5">
+                  <span class="font-semibold text-slate-700">กำลังรับน้ำหนักคงเหลือ (%)</span>
+                  <span id="t-cap-v" class="font-mono font-bold text-amber-700">72%</span>
+                </div>
+                <div class="h-3.5 bg-slate-200 rounded-full overflow-hidden">
+                  <div id="t-cap-bar" class="h-full bg-amber-500 transition-all duration-200" style="width: 72%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 grid sm:grid-cols-12 gap-4 items-center">
+            <div class="sm:col-span-4 bg-slate-50 rounded-xl border border-slate-200 p-4 text-center">
+              <div class="text-sm font-display font-bold text-navy mb-2">รูปที่ 4-6 หน้าตัดไม้</div>
+              <svg viewBox="0 0 140 140" class="w-40 h-40 mx-auto">
+                <defs>
+                  <radialGradient id="woodRing" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#78350F"/>
+                    <stop offset="30%" stop-color="#B45309"/>
+                    <stop offset="65%" stop-color="#D97706"/>
+                    <stop offset="90%" stop-color="#92400E"/>
+                    <stop offset="100%" stop-color="#451A03"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="70" cy="70" r="60" fill="url(#woodRing)" stroke="#451A03" stroke-width="5"/>
+                <circle cx="70" cy="70" r="46" fill="none" stroke="#78350F" stroke-width="1.5" opacity="0.7"/>
+                <circle cx="70" cy="70" r="34" fill="none" stroke="#78350F" stroke-width="1.5" opacity="0.7"/>
+                <circle cx="70" cy="70" r="22" fill="none" stroke="#451A03" stroke-width="1.5" opacity="0.7"/>
+                <circle cx="70" cy="70" r="10" fill="none" stroke="#451A03" stroke-width="1.5" opacity="0.8"/>
+                <path d="M70,70 L118,52 M70,70 L32,102" stroke="#451A03" stroke-width="1.2" opacity="0.6"/>
+              </svg>
+              <div class="text-sm text-slate-600 mt-2 font-mono font-semibold">Ø 3"–8" (L = 3–8 m)</div>
+            </div>
+
+            <div class="sm:col-span-8 bg-slate-50 rounded-xl border border-slate-200 p-4">
+              <svg viewBox="0 0 380 280" class="w-full h-auto rounded-lg">
+                <defs>
+                  <linearGradient id="tGood" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#78350F"/><stop offset="45%" stop-color="#B45309"/><stop offset="100%" stop-color="#451A03"/>
+                  </linearGradient>
+                  <linearGradient id="tRot" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#44403C"/><stop offset="50%" stop-color="#57534E"/><stop offset="100%" stop-color="#1C1917"/>
+                  </linearGradient>
+                </defs>
+                <rect x="0" y="0" width="380" height="45" fill="#E0F2FE"/>
+                <rect x="0" y="45" width="380" height="235" fill="#D6D3D1"/>
+                <rect id="t-water-rect" x="0" y="100" width="380" height="180" fill="#0284C7" opacity="0.32"/>
+                <line id="t-water-line" x1="0" y1="100" x2="380" y2="100" stroke="#0369A1" stroke-width="2" stroke-dasharray="5,3"/>
+                <text id="t-water-lbl" x="238" y="93" fill="#0369A1" font-size="13" font-weight="bold" font-family="Prompt">▼ GWT (-1.5 ม.)</text>
+                <rect x="135" y="18" width="110" height="34" rx="3" fill="#64748B" stroke="#334155" stroke-width="2"/>
+                <text x="190" y="40" text-anchor="middle" fill="#FFF" font-size="12" font-weight="bold" font-family="Prompt">ฐานราก คสล.</text>
+                <rect id="t-rot-rect" x="172" y="52" width="36" height="48" fill="url(#tRot)"/>
+                <polygon id="t-good-poly" points="172,100 208,100 202,250 190,268 178,250" fill="url(#tGood)"/>
+                <text x="14" y="82" fill="#B91C1C" font-size="13" font-weight="bold" font-family="Prompt">โซนผุพัง (เหนือน้ำ)</text>
+                <text x="14" y="218" fill="#047857" font-size="13" font-weight="bold" font-family="Prompt">โซนสมบูรณ์ (จมน้ำ)</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 4.1.4.2: PRECAST CONCRETE (FIG 4-7 & FIG 4-8) -->
+      <div id="mat-precast" class="mat-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-8">
+        <!-- Part 1: Fig 4-7 -->
+        <div class="space-y-4">
+          <span class="inline-block px-3 py-1 rounded-lg bg-blue-100 text-engblue font-mono text-sm font-bold">ส่วนที่ 1 • อ้างอิง รูปที่ 4-7 หน้าตัดทั่วๆไปของเสาเข็ม คสล.</span>
+          <h3 class="font-display text-xl font-bold text-navy">คลังหน้าตัดเสาเข็มคอนกรีตอัดแรงสำเร็จรูป (ความยาว 7–26 ม.)</h3>
+          <div class="grid md:grid-cols-12 gap-6 items-center">
+            <div class="md:col-span-6 space-y-4">
+              <div class="flex flex-wrap gap-2">
+                <button data-psec="hex" class="psec-btn px-3.5 py-2 rounded-xl text-sm font-display font-semibold bg-slate-100 text-slate-700">Hexagon</button>
+                <button data-psec="square" class="psec-btn px-3.5 py-2 rounded-xl text-sm font-display font-semibold bg-engblue text-white">Square</button>
+                <button data-psec="hollow" class="psec-btn px-3.5 py-2 rounded-xl text-sm font-display font-semibold bg-slate-100 text-slate-700">Square hollowed</button>
+                <button data-psec="isec" class="psec-btn px-3.5 py-2 rounded-xl text-sm font-display font-semibold bg-slate-100 text-slate-700">I section (มอก. 396)</button>
+                <button data-psec="spun" class="psec-btn px-3.5 py-2 rounded-xl text-sm font-display font-semibold bg-slate-100 text-slate-700">Spun pile</button>
+              </div>
+              <div class="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div id="psec-title" class="font-display font-bold text-navy text-lg"></div>
+                <div id="psec-spec" class="font-mono text-sm text-engblue bg-blue-50 px-3 py-2 rounded-lg border border-blue-100 font-semibold"></div>
+                <p id="psec-note" class="text-slate-700 text-base leading-relaxed"></p>
+              </div>
+            </div>
+            <div class="md:col-span-6 flex justify-center bg-slate-50 rounded-xl border border-slate-200 p-5">
+              <svg id="psec-svg" viewBox="0 0 240 175" class="w-72 h-56"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Part 2: Fig 4-8 -->
+        <div class="pt-6 border-t border-slate-200 space-y-4">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-lg bg-amber-100 text-soilamber font-mono text-sm font-bold">ส่วนที่ 2 • อ้างอิง รูปที่ 4-8 ตัวอย่างการเสริมเหล็กในเสาเข็มคอนกรีต</span>
+            <h3 class="font-display text-xl font-bold text-navy mt-1.5">รายละเอียดเหล็กยืน ลวดอัดแรง และระยะเหล็กปลอก (คลิกแต่ละโซนเพื่อดูคำอธิบาย)</h3>
+          </div>
+
+          <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 overflow-x-auto">
+            <svg viewBox="0 0 820 215" class="w-full min-w-[700px] h-auto">
+              <line x1="40" y1="22" x2="780" y2="22" stroke="#0F172A" stroke-width="1.8"/>
+              <line x1="40" y1="14" x2="40" y2="30" stroke="#0F172A" stroke-width="1.8"/>
+              <line x1="780" y1="14" x2="780" y2="30" stroke="#0F172A" stroke-width="1.8"/>
+              <rect x="385" y="8" width="50" height="24" fill="#F8FAFC"/>
+              <text x="410" y="26" text-anchor="middle" font-size="15" font-weight="bold" fill="#0F172A" font-family="JetBrains Mono">L</text>
+
+              <line x1="40" y1="45" x2="193" y2="45" stroke="#1D4ED8" stroke-width="1.8"/>
+              <text x="116" y="40" text-anchor="middle" font-size="13" font-weight="bold" fill="#1D4ED8" font-family="JetBrains Mono">0.207L</text>
+              <line x1="627" y1="45" x2="780" y2="45" stroke="#1D4ED8" stroke-width="1.8"/>
+              <text x="703" y="40" text-anchor="middle" font-size="13" font-weight="bold" fill="#1D4ED8" font-family="JetBrains Mono">0.207L</text>
+
+              <g data-rz="lift" class="rebar-zone">
+                <circle cx="193" cy="68" r="8" fill="none" stroke="#DC2626" stroke-width="3"/>
+                <circle cx="627" cy="68" r="8" fill="none" stroke="#DC2626" stroke-width="3"/>
+                <text x="193" y="56" text-anchor="middle" font-size="11" font-weight="bold" fill="#DC2626" font-family="Prompt">LIFTING POINT</text>
+                <text x="627" y="56" text-anchor="middle" font-size="11" font-weight="bold" fill="#DC2626" font-family="Prompt">LIFTING POINT</text>
+              </g>
+
+              <rect x="40" y="76" width="740" height="68" rx="3" fill="#CBD5E1" stroke="#334155" stroke-width="2"/>
+              <line x1="44" y1="90" x2="776" y2="90" stroke="#1E293B" stroke-width="2.5"/>
+              <line x1="44" y1="130" x2="776" y2="130" stroke="#1E293B" stroke-width="2.5"/>
+
+              <g data-rz="z35" class="rebar-zone">
+                <rect x="40" y="76" width="85" height="68" fill="#EF4444" opacity="0.16"/>
+                <rect x="695" y="76" width="85" height="68" fill="#EF4444" opacity="0.16"/>
+                <g stroke="#B91C1C" stroke-width="2">
+                  <line x1="48" y1="84" x2="48" y2="136"/><line x1="56" y1="84" x2="56" y2="136"/><line x1="64" y1="84" x2="64" y2="136"/>
+                  <line x1="72" y1="84" x2="72" y2="136"/><line x1="80" y1="84" x2="80" y2="136"/><line x1="88" y1="84" x2="88" y2="136"/>
+                  <line x1="96" y1="84" x2="96" y2="136"/><line x1="104" y1="84" x2="104" y2="136"/><line x1="112" y1="84" x2="112" y2="136"/><line x1="120" y1="84" x2="120" y2="136"/>
+                  <line x1="700" y1="84" x2="700" y2="136"/><line x1="708" y1="84" x2="708" y2="136"/><line x1="716" y1="84" x2="716" y2="136"/>
+                  <line x1="724" y1="84" x2="724" y2="136"/><line x1="732" y1="84" x2="732" y2="136"/><line x1="740" y1="84" x2="740" y2="136"/>
+                  <line x1="748" y1="84" x2="748" y2="136"/><line x1="756" y1="84" x2="756" y2="136"/><line x1="764" y1="84" x2="764" y2="136"/><line x1="772" y1="84" x2="772" y2="136"/>
+                </g>
+                <text x="82" y="166" text-anchor="middle" font-size="13" font-weight="bold" fill="#B91C1C" font-family="JetBrains Mono">RB4@35</text>
+                <text x="82" y="183" text-anchor="middle" font-size="11.5" fill="#475569" font-family="JetBrains Mono">(700 mm)</text>
+                <text x="737" y="166" text-anchor="middle" font-size="13" font-weight="bold" fill="#B91C1C" font-family="JetBrains Mono">RB4@35</text>
+                <text x="737" y="183" text-anchor="middle" font-size="11.5" fill="#475569" font-family="JetBrains Mono">(700 mm)</text>
+              </g>
+
+              <g data-rz="z75" class="rebar-zone">
+                <rect x="125" y="76" width="115" height="68" fill="#F59E0B" opacity="0.16"/>
+                <rect x="580" y="76" width="115" height="68" fill="#F59E0B" opacity="0.16"/>
+                <g stroke="#B45309" stroke-width="2">
+                  <line x1="138" y1="84" x2="138" y2="136"/><line x1="156" y1="84" x2="156" y2="136"/><line x1="174" y1="84" x2="174" y2="136"/>
+                  <line x1="192" y1="84" x2="192" y2="136"/><line x1="210" y1="84" x2="210" y2="136"/><line x1="228" y1="84" x2="228" y2="136"/>
+                  <line x1="592" y1="84" x2="592" y2="136"/><line x1="610" y1="84" x2="610" y2="136"/><line x1="628" y1="84" x2="628" y2="136"/>
+                  <line x1="646" y1="84" x2="646" y2="136"/><line x1="664" y1="84" x2="664" y2="136"/><line x1="682" y1="84" x2="682" y2="136"/>
+                </g>
+                <text x="182" y="166" text-anchor="middle" font-size="13" font-weight="bold" fill="#B45309" font-family="JetBrains Mono">RB4@75</text>
+                <text x="182" y="183" text-anchor="middle" font-size="11.5" fill="#475569" font-family="JetBrains Mono">(1350 mm)</text>
+                <text x="637" y="166" text-anchor="middle" font-size="13" font-weight="bold" fill="#B45309" font-family="JetBrains Mono">RB4@75</text>
+                <text x="637" y="183" text-anchor="middle" font-size="11.5" fill="#475569" font-family="JetBrains Mono">(1350 mm)</text>
+              </g>
+
+              <g data-rz="z200" class="rebar-zone">
+                <rect x="240" y="76" width="340" height="68" fill="#1D4ED8" opacity="0.10"/>
+                <g stroke="#1D4ED8" stroke-width="2">
+                  <line x1="265" y1="84" x2="265" y2="136"/><line x1="305" y1="84" x2="305" y2="136"/><line x1="345" y1="84" x2="345" y2="136"/>
+                  <line x1="385" y1="84" x2="385" y2="136"/><line x1="425" y1="84" x2="425" y2="136"/><line x1="465" y1="84" x2="465" y2="136"/>
+                  <line x1="505" y1="84" x2="505" y2="136"/><line x1="545" y1="84" x2="545" y2="136"/>
+                </g>
+                <text x="410" y="166" text-anchor="middle" font-size="14" font-weight="bold" fill="#1D4ED8" font-family="JetBrains Mono">RB4@200 (ช่วงกลางลำต้น)</text>
+              </g>
+            </svg>
+          </div>
+
+          <div id="rz-info" class="p-4 rounded-xl bg-red-50 border border-red-200 text-sm sm:text-base text-slate-800 leading-relaxed">
+            <strong class="text-red-800 font-display">ช่วงหัวและปลายเข็ม RB4@35 (ระยะ 700 mm):</strong> ต้องใส่เหล็กปลอกถี่เป็นพิเศษเพื่อโอบรัดคอนกรีต (Confinement) ต้านทานแรงกระแทกจากการตอกที่หัวเสาเข็มและแรงต้านทานสูงที่ปลายเสาเข็ม รวมถึงป้องกันการแตกร้าวบริเวณจุดถ่ายแรงอัดของลวดอัดแรง
+          </div>
+        </div>
+
+        <!-- Part 3: Lifting Point & BMD Simulator -->
+        <div class="pt-6 border-t border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-mono text-sm font-bold">ส่วนที่ 3 • Interactive Lifting Point &amp; BMD Simulator</span>
+              <h3 class="font-display text-xl font-bold text-navy mt-1">จำลองการยกเสาเข็ม 2 จุด และกราฟ Bending Moment Diagram (BMD)</h3>
+            </div>
+            <button id="btn-opt-lift" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-display font-semibold shadow-sm transition">
+              🎯 ตั้งค่าจุดเหมาะสมที่สุด (0.207L)
+            </button>
+          </div>
+          <div class="grid lg:grid-cols-12 gap-5 items-center">
+            <div class="lg:col-span-8 h-[310px] rounded-xl border border-slate-200 bg-white overflow-hidden">
+              <canvas id="lift-canvas" class="w-full h-full block"></canvas>
+            </div>
+            <div class="lg:col-span-4 p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+              <div class="flex justify-between items-center">
+                <label class="text-sm sm:text-base font-display font-bold text-navy">ตำแหน่งจุดยก ($a/L$)</label>
+                <span id="lift-a-v" class="font-mono font-bold text-engblue text-base">0.207 L</span>
+              </div>
+              <input id="lift-a" type="range" min="0.05" max="0.35" step="0.001" value="0.207" class="w-full" />
+              <div class="grid grid-cols-2 gap-3 text-sm font-mono">
+                <div class="p-3 rounded-lg bg-white border border-slate-200">
+                  <div class="text-slate-500">$|M^-|$</div>
+                  <div id="lift-mn" class="font-bold text-red-600 text-base">0.0214 wL²</div>
+                </div>
+                <div class="p-3 rounded-lg bg-white border border-slate-200">
+                  <div class="text-slate-500">$|M^+|$</div>
+                  <div id="lift-mp" class="font-bold text-engblue text-base">0.0214 wL²</div>
+                </div>
+              </div>
+              <div id="lift-msg" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 font-medium"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 4.1.4.3: CAST-IN-PLACE / BORED PILE (FIG 4-9) -->
+      <div id="mat-bored" class="mat-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+        <div class="grid lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-6 space-y-4">
+            <span class="inline-block px-3 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-mono text-sm font-bold">อ้างอิง รูปที่ 4-9 หน้าตัดของเสาเข็มคอนกรีตหล่อในที่</span>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-navy">4.1.4.3 เสาเข็ม คสล. แบบหล่อในที่ / เสาเข็มเจาะ</h3>
+            <div class="flex flex-wrap gap-2">
+              <button data-bsec="circle" class="bsec-btn px-3.5 py-2 rounded-xl text-sm font-display font-semibold bg-engblue text-white">หน้าตัดกลม</button>
+              <button data-bsec="rect" class="bsec-btn px-3.5 py-2 rounded-xl text-sm font-display font-semibold bg-slate-100 text-slate-700">สี่เหลี่ยม (Barrette)</button>
+              <button data-bsec="cross" class="bsec-btn px-3.5 py-2 rounded-xl text-sm font-display font-semibold bg-slate-100 text-slate-700">รูปกากบาท (+)</button>
+              <button data-bsec="tshape" class="bsec-btn px-3.5 py-2 rounded-xl text-sm font-display font-semibold bg-slate-100 text-slate-700">รูปตัวที (T)</button>
+            </div>
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-5 flex justify-center">
+              <svg id="bsec-svg" viewBox="0 0 280 185" class="w-full max-w-md h-auto"></svg>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 bg-slate-50 rounded-xl border border-slate-200 p-5 space-y-3">
+            <div class="text-sm sm:text-base font-display font-bold text-navy">เปรียบเทียบสเกลจริง: สะพานข้ามแม่น้ำเจ้าพระยา โครงการทางพิเศษสายบางพลี–สุขสวัสดิ์ (Ø 2.0 ม. ลึก 64 ม.)</div>
+            <svg viewBox="0 0 400 250" class="w-full h-auto rounded-lg bg-white border border-slate-200">
+              <line x1="0" y1="125" x2="400" y2="125" stroke="#475569" stroke-width="2"/>
+              <rect x="0" y="125" width="400" height="125" fill="#F1F5F9"/>
+              <rect x="45" y="12" width="66" height="113" fill="#CBD5E1" stroke="#334155" stroke-width="1.5"/>
+              <text x="78" y="145" text-anchor="middle" font-size="12" font-weight="bold" fill="#0F172A" font-family="Prompt">ตึกสูง 20 ชั้น (~64 ม.)</text>
+              <rect x="240" y="125" width="22" height="113" fill="#475569" stroke="#0F172A" stroke-width="1.5"/>
+              <rect x="220" y="109" width="62" height="16" rx="2" fill="#334155"/>
+              <text x="251" y="100" text-anchor="middle" font-size="12" font-weight="bold" fill="#1D4ED8" font-family="Prompt">ตอม่อสะพาน</text>
+              <line x1="280" y1="125" x2="280" y2="238" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="3,2"/>
+              <text x="288" y="175" font-size="13" font-weight="bold" fill="#DC2626" font-family="Prompt">ลึก 64 ม.</text>
+              <text x="288" y="193" font-size="12" fill="#334155" font-family="JetBrains Mono">Ø 2.00 m</text>
+              <text x="288" y="210" font-size="12" fill="#334155" font-family="JetBrains Mono">V ≈ 201 m³</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 4.1.4.4: STEEL PILES (FIG 4-10) -->
+      <div id="mat-steel" class="mat-panel hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+        <div class="grid lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-5 space-y-4">
+            <span class="inline-block px-3 py-1 rounded-lg bg-slate-200 text-navy font-mono text-sm font-bold">อ้างอิง รูปที่ 4-10 หน้าตัดเสาเข็มเหล็กรูปพรรณ</span>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-navy">4.1.4.4 เสาเข็มเหล็ก (Tube &amp; Wide Flange)</h3>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                <svg viewBox="0 0 110 100" class="w-28 h-24 mx-auto">
+                  <defs>
+                    <linearGradient id="steelG" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#94A3B8"/><stop offset="50%" stop-color="#334155"/><stop offset="100%" stop-color="#CBD5E1"/>
+                    </linearGradient>
+                  </defs>
+                  <circle cx="55" cy="50" r="36" fill="none" stroke="url(#steelG)" stroke-width="11"/>
+                </svg>
+                <div class="text-sm font-display font-bold text-navy mt-1">Tube (ท่อเหล็ก)</div>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                <svg viewBox="0 0 110 100" class="w-28 h-24 mx-auto">
+                  <path d="M22,16 H88 V28 H61 V72 H88 V84 H22 V72 H49 V28 H22 Z" fill="url(#steelG)" stroke="#0F172A" stroke-width="1.5"/>
+                </svg>
+                <div class="text-sm font-display font-bold text-navy mt-1">Wide Flange (H-Pile)</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+            <div class="font-display font-bold text-navy text-lg">🧪 ห้องทดลองการกัดกร่อนสนิม (Corrosion Zone Simulator)</div>
+            <div class="grid sm:grid-cols-2 gap-4 text-sm sm:text-base">
+              <div>
+                <label class="font-semibold text-slate-700 block mb-1.5">สภาพแวดล้อม:</label>
+                <select id="cor-env" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white">
+                  <option value="soil">ดินธรรมชาติทั่วไป (0.02 มม./ปี)</option>
+                  <option value="brackish">น้ำกร่อย / ดินเค็ม (0.12 มม./ปี)</option>
+                  <option value="splash" selected>ทะเล Splash Zone (0.35 มม./ปี — รุนแรงสุด)</option>
+                </select>
+              </div>
+              <div>
+                <div class="flex justify-between font-semibold mb-1.5">
+                  <span>อายุการใช้งาน:</span>
+                  <span id="cor-yr-v" class="font-mono font-bold text-engblue">30 ปี</span>
+                </div>
+                <input id="cor-yr" type="range" min="0" max="50" step="1" value="30" class="w-full" />
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-5 text-sm sm:text-base">
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input id="cor-epoxy" type="checkbox" class="w-5 h-5 accent-engblue" />
+                <span class="font-medium">ทาสี Epoxy Coating (ลดการกัดกร่อน 60%)</span>
+              </label>
+              <label class="inline-flex items-center gap-2 cursor-pointer">
+                <input id="cor-cathodic" type="checkbox" class="w-5 h-5 accent-engblue" />
+                <span class="font-medium">Cathodic Protection (ลดการกัดกร่อน 70%)</span>
+              </label>
+            </div>
+            <div id="cor-out" class="p-4 rounded-xl bg-red-50 border border-red-200 text-sm sm:text-base text-slate-800"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: ตารางที่ 4-1 เปรียบเทียบข้อดี-ข้อด้อย (VESIC 1977)            -->
+    <!-- =================================================================== -->
+    <section id="tab-4" class="tab-panel hidden space-y-6">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-lg bg-blue-100 text-engblue font-mono text-sm font-bold">อ้างอิง ตารางที่ 4-1 (Vesic 1977)</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy mt-2">เปรียบเทียบข้อดีและข้อด้อยของเสาเข็มแต่ละชนิด</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button data-tf="all" class="tf-btn px-4 py-2 rounded-xl text-sm font-display font-semibold bg-navy text-white">ทั้งหมด</button>
+          <button data-tf="pros" class="tf-btn px-4 py-2 rounded-xl text-sm font-display font-semibold bg-white border border-slate-300 text-emerald-700">เฉพาะข้อดี</button>
+          <button data-tf="cons" class="tf-btn px-4 py-2 rounded-xl text-sm font-display font-semibold bg-white border border-slate-300 text-red-700">เฉพาะข้อด้อย</button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center gap-2.5">
+        <span class="text-sm sm:text-base font-display font-bold text-navy mr-1">🎯 จำลองเงื่อนไขหน้างาน:</span>
+        <button data-sc="bored" class="sc-btn px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-blue-100 text-slate-700 transition">พื้นที่ในเมืองห้ามสั่นสะเทือน</button>
+        <button data-sc="steel" class="sc-btn px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-blue-100 text-slate-700 transition">โครงสร้างชั่วคราว / ดินแข็งมาก</button>
+        <button data-sc="timber" class="sc-btn px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-blue-100 text-slate-700 transition">โครงสร้างขนาดเล็กงบจำกัด</button>
+        <button data-sc="precast" class="sc-btn px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-blue-100 text-slate-700 transition">ทนกัดกร่อนงานสะพานกลาง</button>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-5" id="vesic-table">
+        <div data-vrow="timber" class="vrow bg-white rounded-2xl border-2 border-slate-200 p-5 space-y-3.5 transition">
+          <div class="font-display font-bold text-navy text-lg border-b pb-2.5">🪵 เสาเข็มไม้ (Timber)</div>
+          <div class="v-pros text-sm sm:text-base space-y-1"><strong class="text-emerald-700">ข้อดี:</strong><ul class="list-disc list-inside text-slate-700 space-y-1"><li>ตัดหัวง่าย ราคาถูก หาได้ง่าย</li><li>น้ำหนักเบา ขนส่งสะดวก</li></ul></div>
+          <div class="v-cons text-sm sm:text-base space-y-1"><strong class="text-red-700">ข้อด้อย:</strong><ul class="list-disc list-inside text-slate-700 space-y-1"><li>ผุง่ายเมื่ออยู่เหนือน้ำใต้ดิน โดยเฉพาะในทะเล</li><li>ตอกทะลุชั้นดินแข็งได้ยาก</li></ul></div>
+        </div>
+        <div data-vrow="steel" class="vrow bg-white rounded-2xl border-2 border-slate-200 p-5 space-y-3.5 transition">
+          <div class="font-display font-bold text-navy text-lg border-b pb-2.5">🔩 เสาเข็มเหล็ก (Steel)</div>
+          <div class="v-pros text-sm sm:text-base space-y-1"><strong class="text-emerald-700">ข้อดี:</strong><ul class="list-disc list-inside text-slate-700 space-y-1"><li>รับแรงดึง/โมเมนต์ดัดสูง ตอกทะลุชั้นดินแข็งง่าย</li><li>ต่อความยาวง่าย แทนที่ดินน้อย</li></ul></div>
+          <div class="v-cons text-sm sm:text-base space-y-1"><strong class="text-red-700">ข้อด้อย:</strong><ul class="list-disc list-inside text-slate-700 space-y-1"><li>ราคาแพง เกิดสนิมง่ายในน้ำเค็ม</li><li>เสียงดังขณะตอก</li></ul></div>
+        </div>
+        <div data-vrow="precast" class="vrow bg-white rounded-2xl border-2 border-slate-200 p-5 space-y-3.5 transition">
+          <div class="font-display font-bold text-navy text-lg border-b pb-2.5">🧱 คสล. หล่อสำเร็จ (Precast)</div>
+          <div class="v-pros text-sm sm:text-base space-y-1"><strong class="text-emerald-700">ข้อดี:</strong><ul class="list-disc list-inside text-slate-700 space-y-1"><li>คุมคุณภาพจากโรงงานได้ดี ทนกัดกร่อนสูง</li><li>ตอกรวดเร็ว ประหยัด</li></ul></div>
+          <div class="v-cons text-sm sm:text-base space-y-1"><strong class="text-red-700">ข้อด้อย:</strong><ul class="list-disc list-inside text-slate-700 space-y-1"><li>เกิดแรงสั่นสะเทือนและดินบวมตัวสูง</li><li>ขนส่งลำบาก เสี่ยงแตกร้าวขณะยก</li></ul></div>
+        </div>
+        <div data-vrow="bored" class="vrow bg-white rounded-2xl border-2 border-slate-200 p-5 space-y-3.5 transition">
+          <div class="font-display font-bold text-navy text-lg border-b pb-2.5">🏗️ คสล. หล่อในที่ (Bored)</div>
+          <div class="v-pros text-sm sm:text-base space-y-1"><strong class="text-emerald-700">ข้อดี:</strong><ul class="list-disc list-inside text-slate-700 space-y-1"><li>ไม่มีแรงสั่นสะเทือนและดินไม่บวมตัว</li><li>ทำขนาดใหญ่ (Ø2ม.) และลึก (&gt;60ม.) ได้</li></ul></div>
+          <div class="v-cons text-sm sm:text-base space-y-1"><strong class="text-red-700">ข้อด้อย:</strong><ul class="list-disc list-inside text-slate-700 space-y-1"><li>คุมคุณภาพคอนกรีตใต้ดินยาก</li><li>มีดินโคลนและค่าใช้จ่ายสูงกว่าเข็มตอก</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 5: ศูนย์รวมสมการ KaTeX & ตัวอย่างการคำนวณสด                      -->
+    <!-- =================================================================== -->
+    <section id="tab-5" class="tab-panel hidden space-y-6">
+      <div>
+        <span class="inline-block px-3 py-1 rounded-lg bg-blue-100 text-engblue font-mono text-sm font-bold">KaTeX Equations &amp; Interactive Worked Examples</span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy mt-2">ศูนย์รวมสมการและตัวอย่างการคำนวณสด (บทที่ 4.1)</h2>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-sm font-mono font-bold text-engblue mb-2">1. การแทนที่ดิน (Displacement Ratio)</div>
+          <div class="py-3 text-center bg-slate-50 rounded-xl border border-slate-100 text-base">
+            $$V_d = A_{\text{solid}} L, \quad \text{DR} = \frac{A_{\text{solid}}}{A_{\text{gross}}}\times 100\%$$
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-sm font-mono font-bold text-engblue mb-2">2. ยกเสาเข็ม 2 จุด (+30% มอก. 396)</div>
+          <div class="py-3 text-center bg-slate-50 rounded-xl border border-slate-100 text-base">
+            $$a_{\text{opt}} = 0.207L, \quad M_{\text{design}} = 1.30(0.0214wL^2)$$
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-sm font-mono font-bold text-engblue mb-2">3. กำลังเชิงโครงสร้างเบื้องต้น</div>
+          <div class="py-3 text-center bg-slate-50 rounded-xl border border-slate-100 text-base">
+            $$P_{\text{struct}} \approx 0.25 f'_c A_c \qquad , \qquad W = \gamma_c A L$$
+          </div>
+        </div>
+      </div>
+
+      <!-- Example 1 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-3 py-0.5 rounded-lg bg-engblue text-white text-sm font-mono font-bold">ตัวอย่างที่ 1 • มอก. 396</span>
+            <h3 class="font-display font-bold text-navy text-lg mt-1">คำนวณจุดยก ($0.207L$) และโมเมนต์ดัดออกแบบ (+30% แรงกระแทก)</h3>
+          </div>
+          <div class="flex flex-wrap gap-4 text-sm sm:text-base">
+            <label>ขนาด $B$ (ม.): <input id="e1-b" type="number" value="0.35" min="0.22" max="0.40" step="0.01" class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 font-mono font-bold text-center"/></label>
+            <label>ยาว $L$ (ม.): <input id="e1-l" type="number" value="18" min="10" max="26" step="1" class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 font-mono font-bold text-center"/></label>
+          </div>
+        </div>
+        <div id="e1-out" class="p-5 text-base space-y-2.5"></div>
+      </div>
+
+      <!-- Example 2 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-3 py-0.5 rounded-lg bg-soilamber text-white text-sm font-mono font-bold">ตัวอย่างที่ 2 • Large vs Small</span>
+            <h3 class="font-display font-bold text-navy text-lg mt-1">เปรียบเทียบปริมาตรดินที่ถูกแทนที่: คสล. ตัน $0.40\times 0.40\text{ m}$ vs Wide Flange $350\times 350\text{ mm}$</h3>
+          </div>
+          <label class="text-sm sm:text-base">ความยาว $L$ (ม.): <input id="e2-l" type="number" value="20" min="5" max="40" class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 font-mono font-bold text-center"/></label>
+        </div>
+        <div id="e2-out" class="p-5 text-base space-y-2.5"></div>
+      </div>
+
+      <!-- Example 3 -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="px-3 py-0.5 rounded-lg bg-emerald-700 text-white text-sm font-mono font-bold">ตัวอย่างที่ 3 • โครงการบางพลี–สุขสวัสดิ์</span>
+            <h3 class="font-display font-bold text-navy text-lg mt-1">คำนวณปริมาณคอนกรีตและน้ำหนักเสาเข็มเจาะขนาดใหญ่</h3>
+          </div>
+          <div class="flex flex-wrap gap-4 text-sm sm:text-base">
+            <label>Ø (ม.): <input id="e3-d" type="number" value="2.0" min="0.5" max="2.5" step="0.1" class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 font-mono font-bold text-center"/></label>
+            <label>ลึก $L$ (ม.): <input id="e3-l" type="number" value="64" min="15" max="80" step="1" class="w-20 px-2.5 py-1 rounded-lg border border-slate-300 font-mono font-bold text-center"/></label>
+          </div>
+        </div>
+        <div id="e3-out" class="p-5 text-base space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 6: แบบทดสอบสถานการณ์หน้างานจริง (5 ข้อ)                         -->
+    <!-- =================================================================== -->
+    <section id="tab-6" class="tab-panel hidden space-y-6">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-lg bg-blue-100 text-engblue font-mono text-sm font-bold">Field Engineering Quiz • บทที่ 4.1</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-navy mt-2">แบบทดสอบสถานการณ์หน้างานจริง (5 ข้อ)</h2>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="px-5 py-2.5 rounded-xl bg-navy text-white font-display text-base font-semibold">
+            คะแนน: <span id="q-score" class="text-amber-400 font-mono">0</span> / 5
+          </div>
+          <button id="btn-q-reset" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-sm sm:text-base font-display font-semibold text-slate-700 hover:bg-slate-100">↺ ทำใหม่</button>
+        </div>
+      </div>
+      <div id="quiz-box" class="grid md:grid-cols-2 gap-5"></div>
+    </section>
+
+  </main>
+
+  <footer class="mt-auto bg-navy text-slate-300 py-5 border-t border-slate-800">
+    <div class="w-full max-w-none px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
+      <div>สื่อการเรียนรู้แบบอินเทอร์แอคทีฟ วิชาวิศวกรรมฐานราก • บทที่ 4.1 การจำแนกชนิดของเสาเข็ม</div>
+      <div>อ้างอิง: ตำราวิศวกรรมฐานราก (ผศ.ดร.พรพจน์ ตันเส็ง) หน้า 104–108</div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT                                                            -->
+  <!-- ===================================================================== -->
+  <script>
+    function renderMathIn(el) {
+      if (typeof renderMathInElement === 'function' && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function resizeCanvas(c, ctx) {
+      if (!c || !c.parentElement) return;
+      const r = c.parentElement.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      c.width = r.width * dpr;
+      c.height = r.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    // -----------------------------------------------------------------------
+    // FONT SCALE (A-, 100%, A+) & PROJECTOR MODE
+    // -----------------------------------------------------------------------
+    let userScale = 1.0;
+    function applyUserScale() {
+      document.documentElement.style.setProperty('--user-scale', userScale.toFixed(2));
+      document.getElementById('font-scale-lbl').textContent = Math.round(userScale * 100) + '%';
+    }
+    document.getElementById('btn-font-dec').addEventListener('click', () => {
+      userScale = Math.max(0.85, +(userScale - 0.1).toFixed(2));
+      applyUserScale();
+    });
+    document.getElementById('btn-font-inc').addEventListener('click', () => {
+      userScale = Math.min(1.40, +(userScale + 0.1).toFixed(2));
+      applyUserScale();
+    });
+    document.getElementById('btn-font-reset').addEventListener('click', () => {
+      userScale = 1.0;
+      applyUserScale();
+    });
+
+    document.getElementById('btn-projector').addEventListener('click', (e) => {
+      const isProj = document.body.classList.toggle('projector-mode');
+      const btn = e.currentTarget;
+      if (isProj) {
+        btn.classList.remove('bg-slate-800', 'text-white', 'border-slate-600');
+        btn.classList.add('bg-amber-400', 'text-navy', 'border-amber-400');
+        if (userScale < 1.15) { userScale = 1.15; applyUserScale(); }
+      } else {
+        btn.classList.remove('bg-amber-400', 'text-navy', 'border-amber-400');
+        btn.classList.add('bg-slate-800', 'text-white', 'border-slate-600');
+        userScale = 1.0; applyUserScale();
+      }
+    });
+
+    // Tab Switching
+    let activeTab = 'tab-1';
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('.nav-tab').forEach(b => {
+          b.className = b.dataset.tab === activeTab
+            ? 'nav-tab shrink-0 px-4 py-2 rounded-xl text-sm sm:text-base font-display font-semibold bg-engblue text-white shadow-sm transition'
+            : 'nav-tab shrink-0 px-4 py-2 rounded-xl text-sm sm:text-base font-display font-semibold bg-slate-800/80 text-slate-200 hover:bg-slate-700 hover:text-white transition';
+        });
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(activeTab).classList.remove('hidden');
+        setTimeout(() => {
+          if (activeTab === 'tab-2') resizeCanvas(simCanvas, simCtx);
+          if (activeTab === 'tab-3') { resizeCanvas(liftCanvas, liftCtx); drawLift(); }
+        }, 40);
+      });
+    });
+
+    // -----------------------------------------------------------------------
+    // TAB 1: BS8004 TREE (FIG 4-5)
+    // -----------------------------------------------------------------------
+    const treeData = {
+      root: { tag: 'BS8004:1986', title: 'Types of Pile (การจำแนกชนิดเสาเข็ม)', path: ['root'], pathText: 'Root → BS8004 (1986)', desc: 'แบ่งเสาเข็มเป็น 3 กลุ่มใหญ่ตามปริมาณดินที่ถูกแทนที่ขณะติดตั้ง ซึ่งส่งผลโดยตรงต่อการบวมตัวของผิวดินและแรงสั่นสะเทือน', examples: ['4.1.1 Large displacement: เสาเข็มตอกตัน/ปิดปลาย', '4.1.2 Small displacement: เสาเข็มเหล็ก H-Pile / ท่อเปิดปลาย', '4.1.3 Replacement: เสาเข็มเจาะหล่อในที่'], svg: '<rect x="18" y="15" width="22" height="60" fill="#94A3B8" stroke="#1E293B"/><rect x="48" y="15" width="14" height="60" fill="#334155"/><circle cx="84" cy="45" r="16" fill="#64748B" stroke="#059669" stroke-width="2"/>' },
+      large: { tag: '4.1.1', title: 'Large displacement pile', path: ['root', 'large'], pathText: 'Types of Pile → Large displacement', desc: 'เสาเข็มตันหรือกลวงปิดปลาย ตอก/กดลงดิน ทำให้ดินถูกดันออกด้านข้างและผิวดินนูนขึ้นสูง', examples: ['เสาเข็ม คสล. อัดแรงสี่เหลี่ยม/ตัวไอ', 'เสาเข็มไม้, เสาเข็มสปันปิดปลาย'], svg: '<rect x="35" y="15" width="40" height="60" fill="#94A3B8" stroke="#1E293B" stroke-width="2"/><path d="M28,45 L10,45 M82,45 L100,45" stroke="#DC2626" stroke-width="3"/>' },
+      'large-preformed': { tag: 'Large → Preformed', title: 'Preformed Piles (สำเร็จรูป)', path: ['root', 'large', 'large-preformed'], pathText: 'Large displacement → Preformed', desc: 'ผลิตสำเร็จรูปจากโรงงาน ตอกหรือกดลงดินแล้วทิ้งไว้ในตำแหน่งนั้นเลย', examples: ['Precast concrete (7–26 ม.)', 'Timber pile (3–8 ม.)'], svg: '<rect x="32" y="18" width="46" height="54" rx="2" fill="#94A3B8" stroke="#334155" stroke-width="2"/>' },
+      'large-solid': { tag: 'Preformed → Solid', title: 'Solid Piles (หน้าตัดตัน)', path: ['root', 'large', 'large-preformed', 'large-solid'], pathText: 'Large → Preformed → Solid', desc: 'หน้าตัดตันตลอดความยาว มีอัตราส่วนการแทนที่ดิน (DR) เท่ากับ 100%', examples: ['เสาเข็ม คสล. สี่เหลี่ยมตัน', 'เสาเข็มไม้สน/ไม้เบญจพรรณ'], svg: '<rect x="32" y="20" width="46" height="46" fill="#94A3B8" stroke="#1E293B" stroke-width="2"/><circle cx="42" cy="30" r="3" fill="#0F172A"/><circle cx="68" cy="30" r="3" fill="#0F172A"/><circle cx="42" cy="56" r="3" fill="#0F172A"/><circle cx="68" cy="56" r="3" fill="#0F172A"/>' },
+      'large-hollow': { tag: 'Preformed → Hollow', title: 'Hollow closed at bottom', path: ['root', 'large', 'large-preformed', 'large-hollow'], pathText: 'Large → Preformed → Hollow closed', desc: 'เสาเข็มท่อกลวงที่ปิดปลายล่างขณะตอก ทำให้แทนที่ดิน 100% เหมือนเสาเข็มตัน', examples: ['Spun pile ปิดปลายด้วย Steel Shoe', 'Closed-end steel tube / box pile'], svg: '<circle cx="55" cy="45" r="28" fill="#94A3B8" stroke="#1E293B" stroke-width="2"/><circle cx="55" cy="45" r="14" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>' },
+      'large-cip': { tag: 'Large → Cast in place', title: 'Cast in place (ตอกท่อปิดปลาย)', path: ['root', 'large', 'large-cip'], pathText: 'Large → Cast in place', desc: 'ตอกท่อเหล็กปิดปลายลงดินแล้วเทคอนกรีตพร้อมถอนท่อออก (เช่น Franki pile)', examples: ['Franki pile', 'Vibro cast-in-place pile'], svg: '<rect x="36" y="15" width="38" height="60" fill="#64748B" stroke="#B45309" stroke-width="3"/>' },
+      small: { tag: '4.1.2', title: 'Small displacement pile', path: ['root', 'small'], pathText: 'Types of Pile → Small displacement', desc: 'ตอก/กดลงดินแต่มีพื้นที่หน้าตัดเนื้อวัสดุน้อยมาก (DR ≈ 10–15%) แทนที่ดินน้อย', examples: ['Wide Flange / H-Pile', 'Open-ended steel pipe, Screw pile'], svg: '<path d="M30,18 H80 V28 H60 V62 H80 V72 H30 V62 H50 V28 H30 Z" fill="#334155"/>' },
+      'small-steel': { tag: 'Small → Steel', title: 'Steel sections (H-Pile / Open Tube)', path: ['root', 'small', 'small-steel'], pathText: 'Small displacement → Steel sections', desc: 'เหล็กหน้าตัด H หรือท่อเปิดปลาย ยกเว้นหากเกิด Soil Plug จะเปลี่ยนเป็น Large Displacement', examples: ['งานสะพานชั่วคราว', 'งานท่าเรือและเขื่อนกันดิน'], svg: '<path d="M30,18 H80 V28 H60 V62 H80 V72 H30 V62 H50 V28 H30 Z" fill="#334155"/>' },
+      'small-screw': { tag: 'Small → Screw', title: 'Screw piles (เสาเข็มเกลียว)', path: ['root', 'small', 'small-screw'], pathText: 'Small displacement → Screw piles', desc: 'หมุนแกนเหล็กที่มีใบเกลียวลงในดิน ไม่มีแรงสั่นสะเทือนและถอดรื้อได้', examples: ['ฐานรากเสาไฟฟ้า / งานต่อเติมพื้นที่แคบ'], svg: '<rect x="51" y="12" width="8" height="66" fill="#334155"/><ellipse cx="55" cy="58" rx="26" ry="7" fill="#1D4ED8"/>' },
+      replace: { tag: '4.1.3', title: 'Replacement pile (เสาเข็มเจาะ)', path: ['root', 'replace'], pathText: 'Types of Pile → Replacement', desc: 'ขุดดินเดิมออกแล้วหย่อนโครงเหล็กเทคอนกรีตแทนที่ ไม่เกิดการสั่นสะเทือนและดินไม่บวมตัว', examples: ['เสาเข็มเจาะระบบแห้ง/ระบบเปียกในกรุงเทพฯ', 'อาคารสูงและสะพานในเขตเมือง'], svg: '<circle cx="55" cy="45" r="28" fill="#64748B" stroke="#059669" stroke-width="3"/><circle cx="55" cy="45" r="20" fill="none" stroke="#0F172A" stroke-dasharray="3,2"/>' },
+      'replace-supported': { tag: 'Replacement → Supported', title: 'Supported (มีการค้ำยันผนังหลุม)', path: ['root', 'replace', 'replace-supported'], pathText: 'Replacement → Supported', desc: 'พยุงผนังหลุมในดินอ่อนหรือชั้นทรายใต้น้ำด้วยปลอกเหล็กหรือสารละลายเบนโทไนท์', examples: ['ปลอกเหล็กชั่วคราว/ถาวร', 'สารละลายเบนโทไนท์/โพลีเมอร์'], svg: '<circle cx="55" cy="45" r="28" fill="#64748B" stroke="#1D4ED8" stroke-width="4"/>' },
+      'replace-perm': { tag: 'Supported → Permanently', title: 'Permanently by casing', path: ['root', 'replace', 'replace-supported', 'replace-perm'], pathText: 'Replacement → Supported → Permanently', desc: 'ทิ้งปลอกเหล็กไว้ในดินถาวร เหมาะกับพื้นที่น้ำไหลแรงหรือดินอ่อนมาก', examples: ['เสาเข็มเจาะในแม่น้ำ'], svg: '<circle cx="55" cy="45" r="28" fill="#64748B" stroke="#0F172A" stroke-width="5"/>' },
+      'replace-temp': { tag: 'Supported → Temporarily', title: 'Temporarily (Mud / Casing / CFA)', path: ['root', 'replace', 'replace-supported', 'replace-temp'], pathText: 'Replacement → Supported → Temporarily', desc: 'ใช้ปลอกเหล็กชั่วคราว สารละลายเบนโทไนท์ หรือดินบนใบสว่าน CFA พยุงผนังหลุมแล้วถอนออก', examples: ['เสาเข็มเจาะระบบเปียกในกรุงเทพฯ', 'Continuous Flight Auger (CFA)'], svg: '<circle cx="55" cy="45" r="28" fill="#FEF08A" stroke="#B45309" stroke-width="2"/><circle cx="55" cy="45" r="18" fill="#64748B"/>' },
+      'replace-unsupported': { tag: 'Replacement → Unsupported', title: 'Unsupported (ไม่ค้ำยันผนังหลุม)', path: ['root', 'replace', 'replace-unsupported'], pathText: 'Replacement → Unsupported', desc: 'ใช้ได้เฉพาะในชั้นดินเหนียวแข็งหรือหินผุที่อยู่เหนือระดับน้ำใต้ดินและผนังหลุมทรงตัวได้เอง', examples: ['เสาเข็มเจาะระบบแห้งในดินเหนียวแข็ง'], svg: '<circle cx="55" cy="45" r="26" fill="#64748B" stroke="#92400E" stroke-width="2" stroke-dasharray="4,2"/>' }
+    };
+
+    function selectTree(k) {
+      const d = treeData[k] || treeData.root;
+      document.querySelectorAll('.tree-node').forEach(b => {
+        b.classList.remove('active-node', 'path-highlight');
+        if (b.dataset.node === k) b.classList.add('active-node');
+        else if (d.path.includes(b.dataset.node)) b.classList.add('path-highlight');
+      });
+      document.getElementById('tree-tag').textContent = d.tag;
+      document.getElementById('tree-title').textContent = d.title;
+      document.getElementById('tree-path').textContent = d.pathText;
+      document.getElementById('tree-desc').textContent = d.desc;
+      document.getElementById('tree-mini-svg').innerHTML = d.svg;
+      document.getElementById('tree-examples').innerHTML = d.examples.map(e => `<li>${e}</li>`).join('');
+    }
+    document.querySelectorAll('.tree-node').forEach(b => b.addEventListener('click', () => selectTree(b.dataset.node)));
+    document.getElementById('btn-reset-tree').addEventListener('click', () => selectTree('root'));
+
+    // -----------------------------------------------------------------------
+    // TAB 2: REALISTIC SOIL DISPLACEMENT CANVAS
+    // -----------------------------------------------------------------------
+    const simCanvas = document.getElementById('sim-canvas');
+    const simCtx = simCanvas.getContext('2d');
+    let simMode = 'large', simPlaying = true, simPlug = false, simRStep = 1, simProg = 0, simTick = 0;
+    const soilDots = Array.from({ length: 140 }, () => ({
+      bx: Math.random(),
+      by: 0.28 + Math.random() * 0.68,
+      r: 1.8 + Math.random() * 2.4
+    }));
+
+    function updateSimUI() {
+      document.querySelectorAll('.sim-btn').forEach(b => {
+        b.className = b.dataset.sim === simMode
+          ? 'sim-btn px-4 py-2 rounded-xl font-display font-semibold text-sm sm:text-base bg-engblue text-white shadow-sm transition'
+          : 'sim-btn px-4 py-2 rounded-xl font-display font-semibold text-sm sm:text-base bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition';
+      });
+      const sub = document.getElementById('sim-subbar');
+      const sp = document.getElementById('sub-plug');
+      const sr = document.getElementById('sub-rsteps');
+      const exp = document.getElementById('sim-exp');
+      const badge = document.getElementById('sim-badge');
+
+      if (simMode === 'large') {
+        sub.classList.add('hidden');
+        badge.textContent = '4.1.1 Large Displacement Pile (ตอกเสาเข็มตัน)';
+        exp.className = 'p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm sm:text-base text-slate-800 leading-relaxed';
+        exp.innerHTML = '<strong class="text-soilamber font-display block mb-1">4.1.1 Large Displacement:</strong> เสาเข็มตันผลักดันอนุภาคดินออกด้านข้างและดันผิวดินนูนขึ้น (Soil Heave) เกิดคลื่นสั่นสะเทือนสูง';
+      } else if (simMode === 'small') {
+        sub.classList.remove('hidden'); sp.classList.remove('hidden'); sr.classList.add('hidden');
+        badge.textContent = simPlug ? '4.1.2 Small Displacement + ⚠️ SOIL PLUG!' : '4.1.2 Small Displacement (ท่อเหล็กเปิดปลาย / H-Pile)';
+        exp.className = simPlug
+          ? 'p-4 rounded-xl bg-red-50 border border-red-200 text-sm sm:text-base text-slate-800 leading-relaxed'
+          : 'p-4 rounded-xl bg-blue-50 border border-blue-200 text-sm sm:text-base text-slate-800 leading-relaxed';
+        exp.innerHTML = simPlug
+          ? '<strong class="text-red-700 font-display block mb-1">⚠️ เกิดภาวะ Soil Plug:</strong> ดินอัดตัวอุดปลายท่อ ทำให้พฤติกรรมเปลี่ยนเป็น Large Displacement ทันที!'
+          : '<strong class="text-engblue font-display block mb-1">4.1.2 Small Displacement:</strong> พื้นที่หน้าตัดเนื้อเหล็กน้อยมาก (DR ≈ 12%) จึงแทนที่ดินน้อยและลดการบวมตัวของผิวดิน';
+      } else {
+        sub.classList.remove('hidden'); sp.classList.add('hidden'); sr.classList.remove('hidden');
+        const names = ['', '1. ปักปลอกเหล็กกันดิน', '2. เจาะตักดินออก', '3. เติมเบนโทไนท์กันพังในชั้นทราย', '4. หย่อนโครงเหล็กเสริม', '5. เทคอนกรีตผ่านท่อ Tremie'];
+        badge.textContent = '4.1.3 Replacement Pile • ' + names[simRStep];
+        exp.className = 'p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm sm:text-base text-slate-800 leading-relaxed';
+        exp.innerHTML = `<strong class="text-emerald-800 font-display block mb-1">${names[simRStep]}</strong> ขุดเอาดินเดิมออกและเทคอนกรีตแทนที่ ไม่เกิดแรงสั่นสะเทือนต่ออาคารข้างเคียง`;
+        document.querySelectorAll('.rs-btn').forEach(b => {
+          b.className = Number(b.dataset.rs) === simRStep
+            ? 'rs-btn px-3 py-1.5 rounded-xl text-sm font-semibold bg-engblue text-white'
+            : 'rs-btn px-3 py-1.5 rounded-xl text-sm font-semibold bg-white border border-slate-300 text-slate-700';
+        });
+      }
+
+      const isLarge = simMode === 'large' || (simMode === 'small' && simPlug);
+      document.getElementById('g-disp').textContent = isLarge ? (simPlug && simMode === 'small' ? '95% (Plugged)' : '100%') : (simMode === 'small' ? '12%' : '0% (ขุดออก)');
+      document.getElementById('b-disp').style.width = isLarge ? '100%' : (simMode === 'small' ? '12%' : '0%');
+      document.getElementById('g-vib').textContent = isLarge ? 'สูงมาก' : (simMode === 'small' ? 'ปานกลาง' : 'ต่ำมาก');
+      document.getElementById('b-vib').style.width = isLarge ? '90%' : (simMode === 'small' ? '45%' : '8%');
+      document.getElementById('b-vib').className = isLarge ? 'h-full bg-red-500 transition-all' : (simMode === 'small' ? 'h-full bg-amber-500 transition-all' : 'h-full bg-emerald-500 transition-all');
+      const gr = document.getElementById('g-risk');
+      gr.textContent = isLarge ? 'สูง (High Risk)' : (simMode === 'small' ? 'ปานกลาง' : 'ต่ำมาก (Very Low)');
+      gr.className = isLarge ? 'px-3 py-1 rounded-full text-sm font-bold bg-red-100 text-red-700' : (simMode === 'small' ? 'px-3 py-1 rounded-full text-sm font-bold bg-amber-100 text-amber-800' : 'px-3 py-1 rounded-full text-sm font-bold bg-emerald-100 text-emerald-800');
+    }
+
+    document.querySelectorAll('.sim-btn').forEach(b => b.addEventListener('click', () => { simMode = b.dataset.sim; simProg = 0; simRStep = 1; updateSimUI(); }));
+    document.getElementById('sim-play').addEventListener('click', (e) => { simPlaying = !simPlaying; e.target.textContent = simPlaying ? '⏸ หยุด' : '▶ เล่นต่อ'; });
+    document.getElementById('sim-reset').addEventListener('click', () => { simProg = 0; simRStep = 1; updateSimUI(); });
+    document.getElementById('chk-plug').addEventListener('change', (e) => {
+      simPlug = e.target.checked;
+      document.getElementById('plug-badge').textContent = simPlug ? '⚠️ เกิด Soil Plug: แทนที่ดินพุ่งสูง!' : 'สถานะปกติ: ท่อเปิดปลาย แทนที่ดินน้อย';
+      updateSimUI();
+    });
+    document.querySelectorAll('.rs-btn').forEach(b => b.addEventListener('click', () => { simRStep = Number(b.dataset.rs); simProg = 0; updateSimUI(); }));
+
+    function drawSim() {
+      const w = simCanvas.parentElement.clientWidth, h = simCanvas.parentElement.clientHeight;
+      if (!w || !h) return;
+      simCtx.clearRect(0, 0, w, h);
+
+      const gy = h * 0.25, y1 = h * 0.54, y2 = h * 0.76, cx = w * 0.52;
+      simCtx.fillStyle = '#CBD5E1'; simCtx.fillRect(0, gy, w, y1 - gy);
+      simCtx.fillStyle = '#D6C7B2'; simCtx.fillRect(0, y1, w, y2 - y1);
+      simCtx.fillStyle = '#FDE68A'; simCtx.fillRect(0, y2, w, h - y2);
+
+      simCtx.fillStyle = '#334155'; simCtx.font = 'bold 12px JetBrains Mono';
+      ['0m', '-10m', '-20m'].forEach((lbl, i) => {
+        const ry = [gy, y1, y2][i];
+        simCtx.fillText(lbl, 10, ry + 16);
+      });
+      simCtx.font = '600 13px Prompt';
+      simCtx.fillText('ดินเหนียวอ่อน', 56, gy + 18);
+      simCtx.fillText('ดินเหนียวแข็ง', 56, y1 + 18);
+      simCtx.fillText('ชั้นทรายแน่น (ใต้น้ำ)', 56, y2 + 18);
+
+      const gwtY = gy + 32;
+      simCtx.strokeStyle = '#0284C7'; simCtx.setLineDash([6, 4]); simCtx.lineWidth = 2;
+      simCtx.beginPath(); simCtx.moveTo(0, gwtY); simCtx.lineTo(w, gwtY); simCtx.stroke();
+      simCtx.setLineDash([]);
+      simCtx.fillStyle = '#0369A1'; simCtx.font = 'bold 13px Prompt';
+      simCtx.fillText('▼ GWT', w - 62, gwtY - 6);
+
+      const isLarge = simMode === 'large' || (simMode === 'small' && simPlug);
+      const tipY = gy + simProg * (h * 0.62);
+
+      if (isLarge) {
+        const hv = simProg * 18;
+        simCtx.fillStyle = '#CBD5E1';
+        simCtx.beginPath();
+        simCtx.moveTo(cx - 120, gy);
+        simCtx.quadraticCurveTo(cx - 48, gy - hv, cx - 20, gy - hv * 0.5);
+        simCtx.lineTo(cx + 20, gy - hv * 0.5);
+        simCtx.quadraticCurveTo(cx + 48, gy - hv, cx + 120, gy);
+        simCtx.closePath(); simCtx.fill();
+      }
+      simCtx.strokeStyle = '#475569'; simCtx.lineWidth = 2;
+      simCtx.beginPath(); simCtx.moveTo(0, gy); simCtx.lineTo(w, gy); simCtx.stroke();
+
+      soilDots.forEach(p => {
+        let px = p.bx * w, py = p.by * h;
+        const dx = px - cx;
+        if (isLarge && py > gy && py < tipY + 20 && Math.abs(dx) < 110) {
+          const push = (1 - Math.abs(dx) / 110) * simProg * 30;
+          px += dx >= 0 ? push : -push;
+        }
+        simCtx.fillStyle = py < y1 ? '#64748B' : (py < y2 ? '#78350F' : '#B45309');
+        simCtx.globalAlpha = 0.55;
+        simCtx.beginPath(); simCtx.arc(px, py, p.r, 0, Math.PI * 2); simCtx.fill();
+        simCtx.globalAlpha = 1;
+      });
+
+      if (simMode === 'large' || simMode === 'small') {
+        const pw = simMode === 'large' ? 40 : 28;
+        const ph = h * 0.62;
+        if (simPlaying) {
+          const wr = (simTick * 2.4) % 140;
+          simCtx.strokeStyle = isLarge ? `rgba(220,38,38,${0.65 - wr / 220})` : `rgba(29,78,216,${0.4 - wr / 340})`;
+          simCtx.lineWidth = 2.5;
+          simCtx.beginPath(); simCtx.arc(cx, tipY, wr, 0, Math.PI * 2); simCtx.stroke();
+        }
+        if (simMode === 'large') {
+          const gr = simCtx.createLinearGradient(cx - pw / 2, 0, cx + pw / 2, 0);
+          gr.addColorStop(0, '#475569'); gr.addColorStop(0.5, '#CBD5E1'); gr.addColorStop(1, '#334155');
+          simCtx.fillStyle = gr;
+          simCtx.fillRect(cx - pw / 2, tipY - ph, pw, ph);
+          simCtx.strokeStyle = '#0F172A'; simCtx.strokeRect(cx - pw / 2, tipY - ph, pw, ph);
+        } else {
+          simCtx.fillStyle = '#334155';
+          simCtx.fillRect(cx - pw / 2, tipY - ph, 6, ph);
+          simCtx.fillRect(cx + pw / 2 - 6, tipY - ph, 6, ph);
+          if (simPlug) {
+            simCtx.fillStyle = '#92400E';
+            simCtx.fillRect(cx - pw / 2 + 6, tipY - 40, pw - 12, 40);
+            simCtx.fillStyle = '#FFF'; simCtx.font = 'bold 11px Prompt';
+            simCtx.fillText('PLUG', cx - 14, tipY - 16);
+          }
+        }
+      } else {
+        const bw = 52, bh = h * 0.64;
+        if (simRStep >= 2) {
+          const cur = simRStep === 2 ? bh * simProg : bh;
+          simCtx.fillStyle = simRStep >= 3 ? '#FEF08A' : '#1E293B';
+          simCtx.fillRect(cx - bw / 2, gy, bw, cur);
+        }
+        if (simRStep >= 4) {
+          simCtx.strokeStyle = '#0F172A'; simCtx.lineWidth = 2.5;
+          simCtx.strokeRect(cx - 16, gy + 8, 32, bh - 16);
+        }
+        if (simRStep === 5) {
+          const ch = bh * simProg;
+          simCtx.fillStyle = '#64748B'; simCtx.fillRect(cx - bw / 2, gy + bh - ch, bw, ch);
+          simCtx.fillStyle = '#1D4ED8'; simCtx.fillRect(cx - 5, 15, 10, bh - ch + 55);
+        }
+        const pull = simRStep === 5 ? simProg * 55 : 0;
+        simCtx.fillStyle = '#334155';
+        simCtx.fillRect(cx - bw / 2 - 6, gy - 12 - pull, 6, bh * 0.48);
+        simCtx.fillRect(cx + bw / 2, gy - 12 - pull, 6, bh * 0.48);
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // TAB 3: MATERIALS (4.1.4.1 - 4.1.4.4)
+    // -----------------------------------------------------------------------
+    document.querySelectorAll('.mat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = btn.dataset.mat;
+        document.querySelectorAll('.mat-btn').forEach(b => {
+          b.className = b.dataset.mat === m
+            ? 'mat-btn px-4 py-2.5 rounded-xl font-display font-semibold text-sm sm:text-base bg-navy text-white shadow-sm transition'
+            : 'mat-btn px-4 py-2.5 rounded-xl font-display font-semibold text-sm sm:text-base bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition';
+        });
+        document.querySelectorAll('.mat-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById('mat-' + m).classList.remove('hidden');
+        if (m === 'precast') setTimeout(() => { resizeCanvas(liftCanvas, liftCtx); drawLift(); }, 30);
+      });
+    });
+
+    function updateTimber() {
+      const gwt = parseFloat(document.getElementById('t-gwt').value);
+      const age = parseInt(document.getElementById('t-age').value, 10);
+      document.getElementById('t-gwt-v').textContent = gwt === 0 ? '0.0 ม.' : `-${gwt.toFixed(1)} ม.`;
+      document.getElementById('t-age-v').textContent = `${age} ปี`;
+      const y = 52 + (gwt / 6) * 190;
+      document.getElementById('t-water-rect').setAttribute('y', y);
+      document.getElementById('t-water-rect').setAttribute('height', 280 - y);
+      document.getElementById('t-water-line').setAttribute('y1', y);
+      document.getElementById('t-water-line').setAttribute('y2', y);
+      document.getElementById('t-water-lbl').setAttribute('y', Math.max(58, y - 6));
+      document.getElementById('t-water-lbl').textContent = `▼ GWT (-${gwt.toFixed(1)} ม.)`;
+      document.getElementById('t-rot-rect').setAttribute('height', Math.max(0, y - 52));
+      document.getElementById('t-good-poly').setAttribute('points', `172,${y} 208,${y} 202,250 190,268 178,250`);
+
+      const cap = gwt <= 0.2 ? 100 : Math.max(20, Math.round(100 - (gwt / 6) * (age / 30) * 75));
+      document.getElementById('t-cap-v').textContent = `${cap}%`;
+      const bar = document.getElementById('t-cap-bar');
+      bar.style.width = cap + '%';
+      bar.className = cap >= 80 ? 'h-full bg-emerald-500 transition-all' : (cap >= 55 ? 'h-full bg-amber-500 transition-all' : 'h-full bg-red-600 transition-all');
+    }
+    document.getElementById('t-gwt').addEventListener('input', updateTimber);
+    document.getElementById('t-age').addEventListener('input', updateTimber);
+
+    const psecData = {
+      hex: { title: 'Hexagon (หกเหลี่ยมกลวง)', spec: 'ยาว 1–6 ม. | Safe Load ~2–5 ตัน', note: 'ใช้สำหรับงานรั้ว ลานจอดรถ หรือโครงสร้างน้ำหนักเบา', svg: '<polygon points="120,18 176,50 176,122 120,154 64,122 64,50" fill="#94A3B8" stroke="#334155" stroke-width="2.5"/><circle cx="120" cy="86" r="24" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>' },
+      square: { title: 'Square (สี่เหลี่ยมจัตุรัสตัน — มอก. 396)', spec: '0.15–0.525 ม. | ยาว 10–26 ม. | Safe Load 15–140 ตัน', note: 'หน้าตัดมาตรฐานรับแรงอัดและแรงดัดได้ดี เสริมลวดอัดแรง PC Wire และเหล็กปลอก', svg: '<rect x="58" y="22" width="124" height="124" rx="4" fill="#94A3B8" stroke="#334155" stroke-width="2.5"/><rect x="74" y="38" width="92" height="92" fill="none" stroke="#1E293B" stroke-width="1.5" stroke-dasharray="4,2"/><circle cx="74" cy="38" r="4" fill="#0F172A"/><circle cx="166" cy="38" r="4" fill="#0F172A"/><circle cx="74" cy="130" r="4" fill="#0F172A"/><circle cx="166" cy="130" r="4" fill="#0F172A"/>' },
+      hollow: { title: 'Square hollowed (สี่เหลี่ยมกลวง)', spec: '0.40–0.60 ม. | ยาว 15–26 ม. | ลดน้ำหนักตัวเอง', note: 'เจาะรูกลวงตรงกลางเพื่อลดน้ำหนักเสาเข็มขนาดใหญ่ ทำให้ขนส่งและยกติดตั้งง่ายขึ้น', svg: '<rect x="58" y="22" width="124" height="124" rx="4" fill="#94A3B8" stroke="#334155" stroke-width="2.5"/><circle cx="120" cy="84" r="32" fill="#F8FAFC" stroke="#334155" stroke-width="2"/>' },
+      isec: { title: 'I section (หน้าตัดรูปตัวไอ — มอก. 396)', spec: 'I-18 ถึง I-45 | ยาว 15–26 ม. | ประหยัดคอนกรีต', note: 'ลดปริมาณคอนกรีตแต่ยังคงเส้นรอบรูปและแรงเสียดทานผิวสูง นิยมมากในงานอาคารและบ้านพักอาศัย', svg: '<path d="M64,22 H176 V50 H138 V118 H176 V146 H64 V118 H102 V50 H64 Z" fill="#94A3B8" stroke="#334155" stroke-width="2.5"/><circle cx="78" cy="36" r="3.5" fill="#0F172A"/><circle cx="162" cy="36" r="3.5" fill="#0F172A"/><circle cx="78" cy="132" r="3.5" fill="#0F172A"/><circle cx="162" cy="132" r="3.5" fill="#0F172A"/>' },
+      spun: { title: 'Spun pile (เสาเข็มกลมกลวงแรงเหวี่ยง — มอก. 398)', spec: 'Ø 0.30–1.00 ม. | ยาว 12–26 ม. | คอนกรีตแกร่งมาก', note: 'หล่อด้วยแรงเหวี่ยงหนีศูนย์กลาง คอนกรีตแน่นมาก ตอกได้ลึกและรับโมเมนต์ดัดสูง', svg: '<circle cx="120" cy="86" r="62" fill="#94A3B8" stroke="#334155" stroke-width="2.5"/><circle cx="120" cy="86" r="34" fill="#F8FAFC" stroke="#334155" stroke-width="2"/><circle cx="120" cy="86" r="48" fill="none" stroke="#1E293B" stroke-width="1.5" stroke-dasharray="3,3"/>' }
+    };
+    function selectPsec(k) {
+      const d = psecData[k];
+      document.querySelectorAll('.psec-btn').forEach(b => {
+        b.className = b.dataset.psec === k ? 'psec-btn px-3.5 py-2 rounded-xl text-sm font-display font-semibold bg-engblue text-white' : 'psec-btn px-3.5 py-2 rounded-xl text-sm font-display font-semibold bg-slate-100 text-slate-700';
+      });
+      document.getElementById('psec-title').textContent = d.title;
+      document.getElementById('psec-spec').textContent = d.spec;
+      document.getElementById('psec-note').textContent = d.note;
+      document.getElementById('psec-svg').innerHTML = d.svg;
+    }
+    document.querySelectorAll('.psec-btn').forEach(b => b.addEventListener('click', () => selectPsec(b.dataset.psec)));
+
+    const rzData = {
+      z35: { cls: 'p-4 rounded-xl bg-red-50 border border-red-200 text-sm sm:text-base text-slate-800 leading-relaxed', html: '<strong class="text-red-800 font-display">ช่วงหัวและปลายเข็ม RB4@35 (ระยะ 700 mm):</strong> ใส่เหล็กปลอกถี่เป็นพิเศษเพื่อโอบรัดคอนกรีต (Confinement) ต้านทานแรงกระแทกจากการตอกที่หัวเข็มและแรงต้านปลายเข็ม รวมถึงป้องกันการแตกร้าวจากแรงอัดของลวด PC Wire' },
+      z75: { cls: 'p-4 rounded-xl bg-amber-50 border border-amber-200 text-sm sm:text-base text-slate-800 leading-relaxed', html: '<strong class="text-soilamber font-display">ช่วงเปลี่ยนผ่าน RB4@75 (ระยะ 1350 mm):</strong> ค่อยๆ ลดความถี่เหล็กปลอกเพื่อถ่ายแรงเฉือนอย่างต่อเนื่องจากโซนหัว/ปลายเข็มเข้าสู่ลำต้น' },
+      z200: { cls: 'p-4 rounded-xl bg-blue-50 border border-blue-200 text-sm sm:text-base text-slate-800 leading-relaxed', html: '<strong class="text-engblue font-display">ช่วงกลางลำต้น RB4@200:</strong> ระยะมาตรฐานสำหรับยึดลวดอัดแรงให้อยู่ในตำแหน่งและรับแรงเฉือนขณะยกขนส่งและใช้งานปกติ' },
+      lift: { cls: 'p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm sm:text-base text-slate-800 leading-relaxed', html: '<strong class="text-emerald-800 font-display">จุดยกเสาเข็ม 2 จุด (LIFTING POINT ที่ 0.207L):</strong> ตำแหน่งที่ทำให้โมเมนต์ดัดบวกและลบมีค่าเท่ากันและต่ำที่สุด ($0.0214wL^2$) ป้องกันเสาเข็มแตกร้าวขณะยก' }
+    };
+    document.querySelectorAll('.rebar-zone').forEach(z => {
+      z.addEventListener('click', () => {
+        const d = rzData[z.dataset.rz];
+        const el = document.getElementById('rz-info');
+        el.className = d.cls;
+        el.innerHTML = d.html;
+        renderMathIn(el);
+      });
+    });
+
+    const liftCanvas = document.getElementById('lift-canvas');
+    const liftCtx = liftCanvas.getContext('2d');
+    function drawLift() {
+      const w = liftCanvas.parentElement.clientWidth, h = liftCanvas.parentElement.clientHeight;
+      if (!w || !h) return;
+      const a = parseFloat(document.getElementById('lift-a').value);
+      const mn = (a * a) / 2;
+      const mp = Math.max(0, Math.pow(1 - 2 * a, 2) / 8 - mn);
+      const mmax = Math.max(mn, mp);
+      document.getElementById('lift-a-v').textContent = a.toFixed(3) + ' L';
+      document.getElementById('lift-mn').textContent = mn.toFixed(4) + ' wL²';
+      document.getElementById('lift-mp').textContent = mp.toFixed(4) + ' wL²';
+      const msg = document.getElementById('lift-msg');
+      const cracked = mmax > 0.042;
+      if (Math.abs(a - 0.207) <= 0.012) {
+        msg.className = 'p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-900 font-medium';
+        msg.textContent = '✅ จุดยกเหมาะสมที่สุด (0.207L) โมเมนต์บวก-ลบสมดุลและต่ำสุด!';
+      } else if (cracked) {
+        msg.className = 'p-3 rounded-xl bg-red-50 border border-red-200 text-sm text-red-900 font-medium';
+        msg.textContent = `⚠️ อันตราย! โมเมนต์สูงถึง ${mmax.toFixed(4)} wL² เกิดรอยร้าวบนเสาเข็ม!`;
+      } else {
+        msg.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900 font-medium';
+        msg.textContent = 'ℹ️ โมเมนต์ไม่สมดุล ควรปรับจุดยกเข้าใกล้ 0.207L';
+      }
+
+      liftCtx.clearRect(0, 0, w, h);
+      const px = 40, bw = w - 80, by = 92;
+      const x1 = px + a * bw, x2 = px + (1 - a) * bw;
+      liftCtx.strokeStyle = '#475569'; liftCtx.lineWidth = 2.5;
+      liftCtx.beginPath(); liftCtx.moveTo(w / 2, 18); liftCtx.lineTo(x1, by); liftCtx.moveTo(w / 2, 18); liftCtx.lineTo(x2, by); liftCtx.stroke();
+      liftCtx.strokeStyle = cracked ? '#DC2626' : '#334155'; liftCtx.lineWidth = 10; liftCtx.lineCap = 'round';
+      liftCtx.beginPath();
+      liftCtx.moveTo(px, by + mn * 120);
+      liftCtx.quadraticCurveTo((px + x1) / 2, by, x1, by);
+      liftCtx.quadraticCurveTo(w / 2, by + mp * 170, x2, by);
+      liftCtx.quadraticCurveTo((x2 + px + bw) / 2, by, px + bw, by + mn * 120);
+      liftCtx.stroke();
+
+      const bmdY = 205, sc = 520;
+      liftCtx.strokeStyle = '#94A3B8'; liftCtx.lineWidth = 1.5;
+      liftCtx.beginPath(); liftCtx.moveTo(px, bmdY); liftCtx.lineTo(px + bw, bmdY); liftCtx.stroke();
+      liftCtx.beginPath(); liftCtx.moveTo(px, bmdY);
+      for (let i = 0; i <= 100; i++) {
+        const u = i / 100;
+        const M = u <= a ? -(u * u) / 2 : (u <= 1 - a ? -(u * u) / 2 + 0.5 * (u - a) : -Math.pow(1 - u, 2) / 2);
+        liftCtx.lineTo(px + u * bw, bmdY + M * sc);
+      }
+      liftCtx.lineTo(px + bw, bmdY); liftCtx.closePath();
+      liftCtx.fillStyle = 'rgba(29,78,216,0.18)'; liftCtx.fill();
+      liftCtx.strokeStyle = '#1D4ED8'; liftCtx.lineWidth = 2.5; liftCtx.stroke();
+    }
+    document.getElementById('lift-a').addEventListener('input', drawLift);
+    document.getElementById('btn-opt-lift').addEventListener('click', () => { document.getElementById('lift-a').value = 0.207; drawLift(); });
+
+    const bsecData = {
+      circle: '<rect width="280" height="185" fill="#E2E8F0"/><circle cx="140" cy="92" r="56" fill="#94A3B8" stroke="#78350F" stroke-width="3" stroke-dasharray="4,2"/><circle cx="140" cy="92" r="44" fill="none" stroke="#1E293B" stroke-width="2"/><circle cx="140" cy="48" r="3.5" fill="#0F172A"/><circle cx="184" cy="92" r="3.5" fill="#0F172A"/><circle cx="140" cy="136" r="3.5" fill="#0F172A"/><circle cx="96" cy="92" r="3.5" fill="#0F172A"/><text x="12" y="22" font-size="11" font-weight="bold" fill="#78350F" font-family="Prompt">ดินรอบข้างทำหน้าที่เป็นแบบหล่อ</text><text x="196" y="52" font-size="11" font-weight="bold" fill="#0F172A" font-family="Prompt">← เหล็กยืน</text><text x="196" y="138" font-size="11" font-weight="bold" fill="#1D4ED8" font-family="Prompt">← เหล็กปลอก</text>',
+      rect: '<rect width="280" height="185" fill="#E2E8F0"/><rect x="75" y="48" width="130" height="88" fill="#94A3B8" stroke="#78350F" stroke-width="3" stroke-dasharray="4,2"/><rect x="88" y="60" width="104" height="64" fill="none" stroke="#1E293B" stroke-width="2"/><text x="140" y="168" text-anchor="middle" font-size="12" font-weight="bold" fill="#0F172A" font-family="Prompt">Barrette Pile (สี่เหลี่ยม)</text>',
+      cross: '<rect width="280" height="185" fill="#E2E8F0"/><path d="M115,28 H165 V68 H205 V118 H165 V158 H115 V118 H75 V68 H115 Z" fill="#94A3B8" stroke="#78350F" stroke-width="3" stroke-dasharray="4,2"/><text x="140" y="176" text-anchor="middle" font-size="12" font-weight="bold" fill="#0F172A" font-family="Prompt">หน้าตัดรูปกากบาท (+)</text>',
+      tshape: '<rect width="280" height="185" fill="#E2E8F0"/><path d="M70,38 H210 V76 H160 V156 H120 V76 H70 Z" fill="#94A3B8" stroke="#78350F" stroke-width="3" stroke-dasharray="4,2"/><text x="140" y="176" text-anchor="middle" font-size="12" font-weight="bold" fill="#0F172A" font-family="Prompt">หน้าตัดรูปตัวที (T)</text>'
+    };
+    function selectBsec(k) {
+      document.querySelectorAll('.bsec-btn').forEach(b => {
+        b.className = b.dataset.bsec === k ? 'bsec-btn px-3.5 py-2 rounded-xl text-sm font-display font-semibold bg-engblue text-white' : 'bsec-btn px-3.5 py-2 rounded-xl text-sm font-display font-semibold bg-slate-100 text-slate-700';
+      });
+      document.getElementById('bsec-svg').innerHTML = bsecData[k];
+    }
+    document.querySelectorAll('.bsec-btn').forEach(b => b.addEventListener('click', () => selectBsec(b.dataset.bsec)));
+
+    function updateCorrosion() {
+      const env = document.getElementById('cor-env').value;
+      const yr = parseInt(document.getElementById('cor-yr').value, 10);
+      const epoxy = document.getElementById('cor-epoxy').checked;
+      const cath = document.getElementById('cor-cathodic').checked;
+      document.getElementById('cor-yr-v').textContent = `${yr} ปี`;
+      let rate = env === 'soil' ? 0.02 : (env === 'brackish' ? 0.12 : 0.35);
+      if (epoxy) rate *= 0.4;
+      if (cath) rate *= 0.3;
+      const loss = rate * yr;
+      const tInit = 14.0;
+      const tRem = Math.max(0, tInit - loss);
+      const box = document.getElementById('cor-out');
+      box.className = loss > 4 ? 'p-4 rounded-xl bg-red-50 border border-red-200 text-sm sm:text-base text-red-900' : 'p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-sm sm:text-base text-emerald-900';
+      box.innerHTML = `<strong>ความหนาเหล็กเริ่มต้น 14.0 มม.</strong> → สูญเสียจากสนิม <strong>${loss.toFixed(2)} มม.</strong> → ความหนาคงเหลือ <strong>${tRem.toFixed(2)} มม.</strong> (${((tRem / tInit) * 100).toFixed(0)}%)`;
+    }
+    ['cor-env', 'cor-yr', 'cor-epoxy', 'cor-cathodic'].forEach(id => document.getElementById(id).addEventListener('input', updateCorrosion));
+
+    // -----------------------------------------------------------------------
+    // TAB 4: TABLE 4-1 FILTER & SCENARIO HIGHLIGHTER
+    // -----------------------------------------------------------------------
+    document.querySelectorAll('.tf-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const f = b.dataset.tf;
+        document.querySelectorAll('.tf-btn').forEach(x => x.className = x.dataset.tf === f ? 'tf-btn px-4 py-2 rounded-xl text-sm font-display font-semibold bg-navy text-white' : 'tf-btn px-4 py-2 rounded-xl text-sm font-display font-semibold bg-white border border-slate-300 text-slate-700');
+        document.querySelectorAll('.v-pros').forEach(e => e.classList.toggle('hidden', f === 'cons'));
+        document.querySelectorAll('.v-cons').forEach(e => e.classList.toggle('hidden', f === 'pros'));
+      });
+    });
+    document.querySelectorAll('.sc-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const sc = b.dataset.sc;
+        document.querySelectorAll('.vrow').forEach(r => {
+          const hit = r.dataset.vrow === sc;
+          r.className = hit
+            ? 'vrow bg-blue-50/70 rounded-2xl border-2 border-engblue p-5 space-y-3.5 shadow-md transition'
+            : 'vrow bg-white rounded-2xl border-2 border-slate-200 p-5 space-y-3.5 opacity-60 transition';
+        });
+      });
+    });
+
+    // -----------------------------------------------------------------------
+    // TAB 5: LIVE WORKED EXAMPLES
+    // -----------------------------------------------------------------------
+    function calcE1() {
+      const B = parseFloat(document.getElementById('e1-b').value) || 0.35;
+      const L = parseFloat(document.getElementById('e1-l').value) || 18;
+      const w = 2.4 * B * B;
+      const a = 0.207 * L;
+      const mStatic = 0.0214 * w * L * L;
+      const mDesign = 1.3 * mStatic;
+      const out = document.getElementById('e1-out');
+      out.innerHTML = `
+        <div>น้ำหนักเสาเข็ม $w = 2.40 \\times (${B.toFixed(2)})^2 = \\mathbf{${w.toFixed(3)}\\text{ t/m}}$, ตำแหน่งจุดยก $a = 0.207(${L}) = \\mathbf{${a.toFixed(2)}\\text{ m}}$</div>
+        <div>$$M_{\\text{static}} = 0.0214(${w.toFixed(3)})(${L})^2 = ${mStatic.toFixed(2)}\\text{ t}\\cdot\\text{m} \\implies M_{\\text{design}} (+30\\%\\text{ มอก.396}) = 1.30(${mStatic.toFixed(2)}) = \\mathbf{${mDesign.toFixed(2)}\\text{ t}\\cdot\\text{m}}$$</div>`;
+      renderMathIn(out);
+    }
+    function calcE2() {
+      const L = parseFloat(document.getElementById('e2-l').value) || 20;
+      const vSq = 0.16 * L, vH = 0.01739 * L;
+      const out = document.getElementById('e2-out');
+      out.innerHTML = `
+        <div>• <strong>คสล. สี่เหลี่ยมตัน $0.40\\times 0.40\\text{ m}$ (Large):</strong> $V_d = 0.160 \\times ${L} = \\mathbf{${vSq.toFixed(2)}\\text{ m}^3}$ ($\\text{DR} = 100\\%$)</div>
+        <div>• <strong>Wide Flange $350\\times 350\\text{ mm}$ ($A_s = 173.9\\text{ cm}^2$, Small):</strong> $V_d = 0.01739 \\times ${L} = \\mathbf{${vH.toFixed(2)}\\text{ m}^3}$ ($\\text{DR} = 14.2\\%$)</div>`;
+      renderMathIn(out);
+    }
+    function calcE3() {
+      const D = parseFloat(document.getElementById('e3-d').value) || 2.0;
+      const L = parseFloat(document.getElementById('e3-l').value) || 64;
+      const V = (Math.PI / 4) * D * D * L;
+      const W = 2.4 * V;
+      const out = document.getElementById('e3-out');
+      out.innerHTML = `$$V_c = \\frac{\\pi}{4}(${D.toFixed(1)})^2(${L}) = \\mathbf{${V.toFixed(1)}\\text{ m}^3} \\qquad , \\qquad W = 2.40 \\times ${V.toFixed(1)} = \\mathbf{${W.toFixed(1)}\\text{ ตัน}}$$`;
+      renderMathIn(out);
+    }
+    ['e1-b', 'e1-l'].forEach(id => document.getElementById(id).addEventListener('input', calcE1));
+    document.getElementById('e2-l').addEventListener('input', calcE2);
+    ['e3-d', 'e3-l'].forEach(id => document.getElementById(id).addEventListener('input', calcE3));
+
+    // -----------------------------------------------------------------------
+    // TAB 6: 5-QUESTION QUIZ
+    // -----------------------------------------------------------------------
+    const qData = [
+      { q: '1. ตามมาตรฐาน BS8004 (รูปที่ 4-5) เสาเข็มเจาะระบบเปียกที่ใช้สารละลายเบนโทไนท์จัดอยู่ในกลุ่มใด?', opts: ['Large displacement → Preformed', 'Small displacement → Steel sections', 'Replacement → Supported (Temporarily)', 'Replacement → Unsupported'], ans: 2, exp: 'เสาเข็มเจาะขุดดินออกและใช้เบนโทไนท์พยุงผนังหลุมชั่วคราว จึงเป็น Replacement → Supported (Temporarily) ตามรูปที่ 4-5' },
+      { q: '2. หากตอกเสาเข็มท่อเหล็กเปิดปลายแล้วเกิดภาวะ "Soil Plug" ดินอัดแน่นอุดปลายท่อ จะส่งผลอย่างไร?', opts: ['เปลี่ยนพฤติกรรมจาก Small เป็น Large displacement', 'ทำให้ไม่ต้องใช้เหล็กเสริม', 'ลดแรงสั่นสะเทือนลงเป็นศูนย์', 'ทำให้เสาเข็มลอยตัวขึ้น'], ans: 0, exp: 'เมื่อเกิด Soil Plug ดินจะอุดปลายท่อเสมือนท่อปิดปลาย ทำให้ผลักดันดินออกด้านข้างเหมือน Large displacement (หัวข้อ 4.1.2)' },
+      { q: '3. ตามหัวข้อ 4.1.4.1 (รูปที่ 4-6) เสาเข็มไม้จะมีอายุการใช้งานยาวนานและไม่ผุพังภายใต้เงื่อนไขใด?', opts: ['ต้องอยู่เหนือระดับน้ำใต้ดินตลอดเวลา', 'ต้องจมอยู่ใต้ระดับน้ำใต้ดินตลอดเวลา', 'ต้องตอกในน้ำทะเลบริเวณ Splash Zone', 'ต้องตอกทะลุชั้นหินแข็ง'], ans: 1, exp: 'ส่วนที่จมใต้ระดับน้ำใต้ดินตลอดเวลาจะขาดออกซิเจน ทำให้เชื้อราและปลวกไม่สามารถทำลายเนื้อไม้ได้' },
+      { q: '4. ตามรูปที่ 4-8 ตัวอย่างการเสริมเหล็กในเสาเข็มคอนกรีต ช่วงหัวและปลายเข็มระยะ 700 mm ใช้ระยะเหล็กปลอกเท่าใด และจุดยก 2 จุดอยู่ที่ระยะใด?', opts: ['RB4@200 และจุดยก 0.10L', 'RB4@35 และจุดยก 0.207L', 'RB4@75 และจุดยก 0.25L', 'RB4@35 และจุดยก 0.50L'], ans: 1, exp: 'ตามรูปที่ 4-8 ช่วงหัว/ปลาย 700 mm ใช้ RB4@35 เพื่อรับแรงกระแทกจากการตอก และจุดยก 2 จุดอยู่ที่ 0.207L เพื่อให้โมเมนต์ดัดต่ำสุด' },
+      { q: '5. ตามตารางที่ 4-1 (Vesic 1977) และรูปที่ 4-9 หากก่อสร้างอาคารสูงในเขตเมืองติดอาคารเดิม ควรเลือกเสาเข็มชนิดใด?', opts: ['เสาเข็มไม้', 'เสาเข็ม คสล. หล่อสำเร็จ (ตอก)', 'เสาเข็ม คสล. หล่อในที่ (เสาเข็มเจาะ)', 'เสาเข็มหกเหลี่ยมกลวงยาว 6 ม.'], ans: 2, exp: 'เสาเข็มเจาะหล่อในที่ (Replacement) ไม่เกิดแรงสั่นสะเทือนและดินไม่บวมตัว สามารถทำขนาดใหญ่และเจาะลึกถึงชั้นทรายแน่นได้' }
+    ];
+
+    let qDone = new Set(), qScore = 0;
+    function renderQuiz() {
+      qDone.clear(); qScore = 0;
+      document.getElementById('q-score').textContent = '0';
+      document.getElementById('quiz-box').innerHTML = qData.map((it, i) => `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+          <div>
+            <div class="font-display font-bold text-navy text-base mb-3">${it.q}</div>
+            <div class="space-y-2">
+              ${it.opts.map((o, oi) => `<button data-q="${i}" data-o="${oi}" class="qo w-full text-left px-4 py-2.5 rounded-xl border border-slate-200 text-sm sm:text-base hover:bg-blue-50 transition">${o}</button>`).join('')}
+            </div>
+          </div>
+          <div id="qfb-${i}" class="hidden p-3.5 rounded-xl text-sm leading-relaxed"></div>
+        </div>
+      `).join('');
+      document.querySelectorAll('.qo').forEach(b => b.addEventListener('click', () => {
+        const qi = Number(b.dataset.q), oi = Number(b.dataset.o);
+        if (qDone.has(qi)) return;
+        qDone.add(qi);
+        const it = qData[qi], fb = document.getElementById(`qfb-${qi}`);
+        fb.classList.remove('hidden');
+        document.querySelectorAll(`.qo[data-q="${qi}"]`).forEach(x => {
+          const xi = Number(x.dataset.o);
+          if (xi === it.ans) x.classList.add('bg-emerald-50', 'border-emerald-500', 'font-semibold');
+          else if (xi === oi) x.classList.add('bg-red-50', 'border-red-400');
+        });
+        if (oi === it.ans) {
+          qScore++; document.getElementById('q-score').textContent = qScore;
+          fb.className = 'p-3.5 rounded-xl text-sm bg-emerald-50 border border-emerald-200 text-emerald-900';
+          fb.textContent = '✅ ถูกต้อง! ' + it.exp;
+        } else {
+          fb.className = 'p-3.5 rounded-xl text-sm bg-red-50 border border-red-200 text-red-900';
+          fb.textContent = '❌ ยังไม่ถูกต้อง — ' + it.exp;
+        }
+      }));
+    }
+    document.getElementById('btn-q-reset').addEventListener('click', renderQuiz);
+
+    // Main Animation Loop
+    function animate() {
+      if (activeTab === 'tab-2') {
+        if (simPlaying) {
+          simTick++;
+          simProg += 0.004;
+          if (simProg >= 1) {
+            if (simMode === 'replace') { simRStep = simRStep < 5 ? simRStep + 1 : 1; simProg = 0; updateSimUI(); }
+            else simProg = 0;
+          }
+        }
+        drawSim();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    window.addEventListener('load', () => {
+      renderMathIn(document.body);
+      selectTree('root');
+      updateSimUI();
+      updateTimber();
+      selectPsec('square');
+      selectBsec('circle');
+      updateCorrosion();
+      calcE1(); calcE2(); calcE3();
+      renderQuiz();
+      requestAnimationFrame(animate);
+    });
+
+    window.addEventListener('resize', () => {
+      if (activeTab === 'tab-2') resizeCanvas(simCanvas, simCtx);
+      if (activeTab === 'tab-3') { resizeCanvas(liftCanvas, liftCtx); drawLift(); }
+    });
+  </script>
+</body>
+</html>
